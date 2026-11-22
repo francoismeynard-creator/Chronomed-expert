@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ChronoMed Expert — Espace Médecin Expert</title>
+  <title>ChronoMed Expert — Espace Médecin Expert Cloud</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
@@ -29,21 +29,21 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="font-bold text-lg tracking-tight text-white">ChronoMed Expert</span>
-            <span class="text-xs bg-blue-600/30 text-blue-200 border border-blue-500/40 px-2 py-0.5 rounded-full">Médecin Expert</span>
+            <span class="text-xs bg-blue-600/30 text-blue-200 border border-blue-500/40 px-2 py-0.5 rounded-full">Cloud Partagé</span>
           </div>
-          <p id="header-subtitle" class="text-xs text-slate-400">Sélection du cadre d'expertise & synchronisation Cloud</p>
+          <p id="header-subtitle" class="text-xs text-slate-400">Base partagée synchronisée en temps réel</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <button onclick="openCloudModal()" id="cloud-status-btn" class="flex items-center gap-2 bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/60 px-3 py-1.5 rounded-lg text-xs font-medium transition">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span id="cloud-status-text">Cloud actif (Espace local/synchro)</span>
+        <button onclick="openAuthModal()" id="cloud-status-btn" class="flex items-center gap-2 bg-amber-950/80 hover:bg-amber-900 text-amber-200 border border-amber-700/60 px-3 py-1.5 rounded-lg text-xs font-medium transition">
+          <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="cloud-status-text">Se connecter au Cloud</span>
         </button>
-        <button onclick="exportJsonBackup()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium transition" title="Télécharger une sauvegarde JSON">
+        <button onclick="exportJsonBackup()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium transition">
           Sauvegarder (.json)
         </button>
-        <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer" title="Charger une sauvegarde JSON">
+        <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">
           Restaurer (.json)
           <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden" />
         </label>
@@ -51,11 +51,23 @@
     </div>
   </header>
 
+  <!-- BANDEAU CONNEXION SI NON AUTHENTIFIÉ -->
+  <div id="auth-banner" class="bg-blue-50 border-b border-blue-200 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <p class="text-sm text-blue-900">
+        <strong>Synchronisation Cloud :</strong> Connectez-vous avec votre e-mail et mot de passe pour accéder à la base partagée sur tous vos appareils (Mac, Windows, mobile).
+      </p>
+      <button onclick="openAuthModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg text-xs font-semibold transition">
+        Connexion / Créer un compte
+      </button>
+    </div>
+  </div>
+
   <!-- VUE 1 : ÉCRAN D'ACCUEIL (4 TYPES D'EXPERTISE) -->
   <main id="view-home" class="flex-1 max-w-7xl w-full mx-auto px-4 py-8">
     <div class="mb-8">
       <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">Choisissez le type d'expertise</h1>
-      <p class="text-slate-600 mt-1">Cliquez sur l'un des 4 cadres ci-dessous pour ouvrir l'espace structuré en 4 rectangles (Mission, Administratif, Médical, Rapport Word).</p>
+      <p class="text-slate-600 mt-1">Cliquez sur l'un des 4 cadres pour créer un dossier partagé structuré en 4 rectangles (Mission, Administratif, Médical Option A, Corps Word).</p>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-10">
@@ -124,10 +136,10 @@
       </div>
     </div>
 
-    <!-- DOSSIERS EXISTANTS -->
+    <!-- DOSSIERS PARTAGÉS EN COURS -->
     <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold text-slate-900">Dossiers en cours</h3>
+        <h3 class="text-lg font-bold text-slate-900">Dossiers de la base partagée</h3>
         <span id="cases-count" class="text-xs font-medium text-slate-500"></span>
       </div>
       <div id="cases-list" class="divide-y divide-slate-100"></div>
@@ -143,8 +155,8 @@
         <input id="case-title-input" type="text" oninput="updateCurrentCaseField('title', this.value)" placeholder="Intitulé du dossier (ex. : M. X c/ Assureur)" class="text-lg font-bold text-slate-900 bg-transparent border-b border-transparent focus:border-blue-500 focus:outline-none w-full" />
       </div>
       <div class="flex items-center gap-2 text-xs text-slate-500">
-        <span id="save-indicator" class="text-emerald-600 font-medium">✓ Enregistré</span>
-        <button onclick="deleteCurrentCase()" class="ml-2 text-red-600 hover:text-red-800 font-medium px-2 py-1 rounded hover:bg-red-50 transition">Supprimer le dossier</button>
+        <span id="save-indicator" class="text-emerald-600 font-medium">✓ Synchronisé</span>
+        <button onclick="deleteCurrentCase()" class="ml-2 text-red-600 hover:text-red-800 font-medium px-2 py-1 rounded hover:bg-red-50 transition">Supprimer</button>
       </div>
     </div>
 
@@ -170,7 +182,7 @@
         <textarea id="mission-text" rows="5" oninput="updateCurrentCaseField('missionText', this.value)" placeholder="Saisissez ou collez ici les chefs de mission, la juridiction, l'assureur, la société ou l'objet de la mesure..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y"></textarea>
 
         <button onclick="injectMissionIntoReport()" class="mt-3 self-start bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
-          Inserer la mission dans le corps du rapport →
+          Insérer la mission dans le corps du rapport →
         </button>
       </section>
 
@@ -193,7 +205,7 @@
         <textarea id="admin-text" rows="5" oninput="updateCurrentCaseField('adminText', this.value)" placeholder="Listez ou collez les éléments administratifs (date de convocation, pièces d'identité, attestations employeur, courriers des parties)..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none resize-y"></textarea>
 
         <button onclick="injectAdminIntoReport()" class="mt-3 self-start bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
-          Inserer les elements admin dans le rapport →
+          Insérer les éléments admin dans le rapport →
         </button>
       </section>
 
@@ -212,12 +224,12 @@
 
         <div id="medical-files" class="space-y-2 mb-3"></div>
 
-        <label class="text-xs font-semibold text-slate-700 mb-1">Texte brut ou extraits de comptes-rendus à structurer (une pièce ou un extrait par bloc/ligne)</label>
-        <textarea id="medical-raw-input" rows="4" placeholder="Ex. : 15/01/2026 - Certificat médical initial Dr Martin : contusion épaule droite...&#10;02/02/2026 - Compte-rendu IRM Clinique : tendinopathie..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none resize-y"></textarea>
+        <label class="text-xs font-semibold text-slate-700 mb-1">Texte brut ou extraits de comptes-rendus (tri chronologique automatique par date JJ/MM/AAAA)</label>
+        <textarea id="medical-raw-input" rows="4" oninput="updateCurrentCaseField('medicalRaw', this.value)" placeholder="Ex. : 28/01/2026 - Compte-rendu IRM (Clinique) : tendinopathie...&#10;15/01/2026 - Certificat médical initial (Dr Martin) : contusion..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none resize-y"></textarea>
 
         <div class="flex flex-wrap items-center gap-2 mt-3">
           <button onclick="generateOptionAChronology()" class="bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
-            Générer chronologie Option A
+            Trier & générer Option A
           </button>
           <button onclick="injectMedicalIntoReport()" class="bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
             Injecter dans le corps du rapport →
@@ -255,32 +267,86 @@
     </div>
   </main>
 
-  <!-- MODALE CLOUD / SYNCHRONISATION -->
-  <div id="cloud-modal" class="hidden fixed inset-0 bg-slate-950/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
+  <!-- MODALE AUTHENTIFICATION FIREBASE -->
+  <div id="auth-modal" class="hidden fixed inset-0 bg-slate-950/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold text-slate-900">Synchronisation Cloud & Sauvegarde</h3>
-        <button onclick="closeCloudModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+        <h3 class="text-lg font-bold text-slate-900">Accès Base Partagée Cloud</h3>
+        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
       </div>
-      <p class="text-sm text-slate-600 mb-4">
-        Vos dossiers sont enregistrés automatiquement dans votre navigateur et peuvent être exportés/restaurés à tout moment via le fichier <strong>.json</strong> sur votre Mac, votre PC Windows ou votre téléphone.
-      </p>
-      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700 space-y-2 mb-4">
-        <p class="font-semibold text-slate-900">Astuce multi-postes (Mac / Windows / Mobile) :</p>
-        <p>1. Cliquez sur <strong>Sauvegarder (.json)</strong> pour récupérer votre fichier de dossiers.</p>
-        <p>2. Ouvrez l'application sur votre autre ordinateur ou téléphone et cliquez sur <strong>Restaurer (.json)</strong>.</p>
+
+      <div id="logged-in-panel" class="hidden space-y-4">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-sm text-emerald-900">
+          <p class="font-semibold">Connecté à la base partagée</p>
+          <p id="user-email-display" class="text-xs mt-1"></p>
+        </div>
+        <div class="flex justify-between items-center">
+          <button onclick="logoutFirebase()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-xs font-semibold">Se déconnecter</button>
+          <button onclick="closeAuthModal()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-xs font-semibold">Fermer</button>
+        </div>
       </div>
-      <div class="flex justify-end">
-        <button onclick="closeCloudModal()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-semibold">Fermer</button>
-      </div>
+
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+        <p class="text-xs text-slate-600">
+          Tous les comptes connectés accèdent et enrichissent la même base partagée (<code>shared_cases</code>).
+        </p>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Adresse e-mail</label>
+          <input id="auth-email" type="email" required placeholder="dr.exemple@domaine.fr" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Mot de passe (6 caractères minimum)</label>
+          <input id="auth-password" type="password" required minlength="6" placeholder="••••••••" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <p id="auth-error" class="hidden text-xs text-red-600 font-medium"></p>
+        <div class="flex flex-wrap gap-2 pt-2">
+          <button type="submit" data-mode="login" onclick="window._authMode='login'" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg text-xs font-semibold">
+            Se connecter
+          </button>
+          <button type="submit" data-mode="register" onclick="window._authMode='register'" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white py-2 rounded-lg text-xs font-semibold">
+            Créer un compte
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="hidden fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium z-50"></div>
 
-  <script>
-    const STORAGE_KEY = 'chronomed_expert_cases_v1';
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB-pTRPVxT1xtSPeWNDmY3rEtApjfdmAKM",
+      authDomain: "chronomed-expert.firebaseapp.com",
+      projectId: "chronomed-expert",
+      storageBucket: "chronomed-expert.firebasestorage.app",
+      messagingSenderId: "87976084696",
+      appId: "1:87976084696:web:06a71f78129582c09243ad",
+      measurementId: "G-G2807Z1TNQ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const LOCAL_FALLBACK_KEY = 'chronomed_expert_local_cache_v2';
 
     const DEFAULT_TEMPLATES = {
       'Judiciaire': `RAPPORT D'EXPERTISE MÉDICALE JUDICIAIRE\n\nI. MISSION\n\nII. PIÈCES ADMINISTRATIVES ET CONVOCATIONS\n\nIII. RAPPEL CHRONOLOGIQUE DES PIÈCES MÉDICALES\n\nIV. ANAMNÈSE, DOLÉANCES ET EXAMEN CLINIQUE\n\nV. DISCUSSION MÉDICO-LÉGALE ET CONCLUSIONS\n`,
@@ -291,76 +357,171 @@
 
     let state = {
       cases: [],
-      currentCaseId: null
+      currentCaseId: null,
+      user: null,
+      unsubscribeSnapshot: null
     };
+
+    let saveDebounceTimer = null;
 
     function showToast(message) {
       const toast = document.getElementById('toast');
       toast.textContent = message;
       toast.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 2800);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
     }
 
-    function loadState() {
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function loadLocalCache() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(LOCAL_FALLBACK_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.cases)) {
-            state.cases = parsed.cases;
+          if (Array.isArray(parsed.cases)) state.cases = parsed.cases;
+        }
+      } catch (e) {}
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify({ cases: state.cases }));
+      } catch (e) {}
+    }
+
+    async function persistCaseToCloud(caseObj) {
+      saveLocalCache();
+      const ind = document.getElementById('save-indicator');
+      if (state.user) {
+        if (ind) {
+          ind.textContent = 'Enregistrement Cloud...';
+          ind.className = 'text-amber-600 font-medium';
+        }
+        try {
+          await setDoc(doc(db, 'shared_cases', caseObj.id), {
+            ...caseObj,
+            lastEditedBy: state.user.email || 'Utilisateur',
+            updatedAtTimestamp: Date.now()
+          });
+          if (ind) {
+            ind.textContent = '✓ Synchronisé Cloud';
+            ind.className = 'text-emerald-600 font-medium';
+          }
+        } catch (err) {
+          console.error(err);
+          if (ind) {
+            ind.textContent = '⚠ Erreur synchro (vérifiez les règles Firestore)';
+            ind.className = 'text-red-600 font-medium';
           }
         }
-      } catch (e) {
-        console.error(e);
+      } else if (ind) {
+        ind.textContent = 'Enregistré en local (connectez-vous pour le Cloud)';
+        ind.className = 'text-amber-600 font-medium';
+      }
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      state.user = user;
+      const statusBtn = document.getElementById('cloud-status-btn');
+      const statusDot = document.getElementById('cloud-dot');
+      const statusText = document.getElementById('cloud-status-text');
+      const banner = document.getElementById('auth-banner');
+      const loggedPanel = document.getElementById('logged-in-panel');
+      const authForm = document.getElementById('auth-form');
+
+      if (state.unsubscribeSnapshot) {
+        state.unsubscribeSnapshot();
+        state.unsubscribeSnapshot = null;
       }
 
-      if (state.cases.length === 0) {
-        state.cases.push({
-          id: 'demo-1',
-          type: 'Judiciaire',
-          title: 'Dossier Démo — Traumatisme épaule droite',
-          updatedAt: new Date().toLocaleDateString('fr-FR'),
-          missionFiles: ['Ordonnance_designation.pdf'],
-          missionText: 'Déterminer les lésions imputables, fixer la date de consolidation et évaluer les postes de préjudice selon la nomenclature Dintilhac.',
-          adminFiles: ['Convocation_AR.pdf', 'CNI_personne_expertisee.jpg'],
-          adminText: 'Convocation adressée par lettre recommandée avec accusé de réception ; présence de la personne expertisée et de son conseil.',
-          medicalFiles: ['CMI_Dr_Martin.pdf', 'CR_IRM_epaule.pdf'],
-          medicalRaw: '12/01/2026 - Certificat médical initial (Dr Martin) : contusion et limitation douloureuse de l\'épaule droite.\n28/01/2026 - Compte-rendu IRM (Clinique du Parc) : tendinopathie de la coiffe des rotateurs sans rupture transfixiante.',
-          optionALines: [
-            '• Pièce n° 1 – 12/01/2026 – Certificat médical initial (Dr Martin) : Constatation d\'une contusion et d\'une limitation douloureuse de l\'épaule droite.',
-            '• Pièce n° 2 – 28/01/2026 – Compte-rendu IRM (Clinique du Parc) : Mise en évidence d\'une tendinopathie de la coiffe des rotateurs sans rupture transfixiante.'
-          ],
-          reportBody: DEFAULT_TEMPLATES['Judiciaire']
+      if (user) {
+        statusBtn.className = 'flex items-center gap-2 bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/60 px-3 py-1.5 rounded-lg text-xs font-medium transition';
+        statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        statusText.textContent = `Connecté : ${user.email}`;
+        banner.classList.add('hidden');
+        loggedPanel.classList.remove('hidden');
+        authForm.classList.add('hidden');
+        document.getElementById('user-email-display').textContent = `Compte actif : ${user.email}`;
+
+        state.unsubscribeSnapshot = onSnapshot(collection(db, 'shared_cases'), (snapshot) => {
+          const remoteCases = [];
+          snapshot.forEach((docSnap) => {
+            remoteCases.push(docSnap.data());
+          });
+          remoteCases.sort((a, b) => (b.updatedAtTimestamp || 0) - (a.updatedAtTimestamp || 0));
+          state.cases = remoteCases;
+          saveLocalCache();
+          renderHome();
+          if (state.currentCaseId) {
+            refreshOpenCaseFromState();
+          }
+        }, (err) => {
+          console.error(err);
+          showToast('Erreur de lecture Firestore : vérifiez les règles shared_cases');
         });
-        saveState();
+      } else {
+        statusBtn.className = 'flex items-center gap-2 bg-amber-950/80 hover:bg-amber-900 text-amber-200 border border-amber-700/60 px-3 py-1.5 rounded-lg text-xs font-medium transition';
+        statusDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        statusText.textContent = 'Se connecter au Cloud';
+        banner.classList.remove('hidden');
+        loggedPanel.classList.add('hidden');
+        authForm.classList.remove('hidden');
+        loadLocalCache();
+        renderHome();
       }
-      renderHome();
-    }
+    });
 
-    function saveState() {
+    window.handleAuthSubmit = async function(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const errEl = document.getElementById('auth-error');
+      errEl.classList.add('hidden');
+
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ cases: state.cases }));
-        const ind = document.getElementById('save-indicator');
-        if (ind) {
-          ind.textContent = '✓ Enregistré';
-          ind.className = 'text-emerald-600 font-medium';
+        if (window._authMode === 'register') {
+          await createUserWithEmailAndPassword(auth, email, password);
+          showToast('Compte créé et connecté au Cloud partagé');
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+          showToast('Connecté au Cloud partagé');
         }
-      } catch (e) {
-        console.error(e);
+        window.closeAuthModal();
+      } catch (err) {
+        errEl.textContent = err.message || 'Erreur d’authentification';
+        errEl.classList.remove('hidden');
       }
-    }
+    };
 
-    function goHome() {
+    window.logoutFirebase = async function() {
+      await signOut(auth);
+      showToast('Déconnecté');
+      window.closeAuthModal();
+    };
+
+    window.openAuthModal = function() {
+      document.getElementById('auth-modal').classList.remove('hidden');
+    };
+
+    window.closeAuthModal = function() {
+      document.getElementById('auth-modal').classList.add('hidden');
+    };
+
+    window.goHome = function() {
       state.currentCaseId = null;
       document.getElementById('view-workspace').classList.add('hidden');
       document.getElementById('view-home').classList.remove('hidden');
       document.getElementById('btn-home').classList.add('hidden');
-      document.getElementById('header-subtitle').textContent = "Sélection du cadre d'expertise & synchronisation";
+      document.getElementById('header-subtitle').textContent = 'Base partagée synchronisée en temps réel';
       renderHome();
-    }
+    };
 
     function renderHome() {
       const listEl = document.getElementById('cases-list');
@@ -368,7 +529,7 @@
       countEl.textContent = `${state.cases.length} dossier(s)`;
 
       if (state.cases.length === 0) {
-        listEl.innerHTML = `<p class="text-sm text-slate-500 py-4">Aucun dossier enregistré pour le moment. Cliquez sur l'un des 4 cadres ci-dessus pour démarrer.</p>`;
+        listEl.innerHTML = `<p class="text-sm text-slate-500 py-4">Aucun dossier dans la base partagée pour le moment. Cliquez sur l'un des 4 cadres ci-dessus pour démarrer.</p>`;
         return;
       }
 
@@ -379,19 +540,20 @@
               <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">${escapeHtml(c.type)}</span>
               <span class="font-semibold text-slate-900">${escapeHtml(c.title || 'Dossier sans titre')}</span>
             </div>
-            <p class="text-xs text-slate-500 mt-1">Mis à jour : ${escapeHtml(c.updatedAt || '')}</p>
+            <p class="text-xs text-slate-500 mt-1">Mis à jour : ${escapeHtml(c.updatedAt || '')} ${c.lastEditedBy ? '• par ' + escapeHtml(c.lastEditedBy) : ''}</p>
           </div>
           <span class="text-sm font-medium text-blue-600">Ouvrir →</span>
         </div>
       `).join('');
     }
 
-    function openNewCase(type) {
+    window.openNewCase = async function(type) {
       const newCase = {
         id: 'case-' + Date.now(),
         type,
         title: `Nouvelle expertise (${type})`,
         updatedAt: new Date().toLocaleDateString('fr-FR'),
+        updatedAtTimestamp: Date.now(),
         missionFiles: [],
         missionText: '',
         adminFiles: [],
@@ -402,11 +564,11 @@
         reportBody: DEFAULT_TEMPLATES[type] || DEFAULT_TEMPLATES['Judiciaire']
       };
       state.cases.unshift(newCase);
-      saveState();
-      openExistingCase(newCase.id);
-    }
+      await persistCaseToCloud(newCase);
+      window.openExistingCase(newCase.id);
+    };
 
-    function openExistingCase(caseId) {
+    window.openExistingCase = function(caseId) {
       const item = state.cases.find(c => c.id === caseId);
       if (!item) return;
       state.currentCaseId = item.id;
@@ -415,14 +577,31 @@
       document.getElementById('view-workspace').classList.remove('hidden');
       document.getElementById('btn-home').classList.remove('hidden');
       document.getElementById('btn-home').classList.add('inline-flex');
-      document.getElementById('header-subtitle').textContent = `Cadre : ${item.type} — 4 espaces de dépôt & rédaction`;
+      document.getElementById('header-subtitle').textContent = `Cadre : ${item.type} — 4 espaces partagés`;
 
+      refreshOpenCaseFromState();
+    };
+
+    function refreshOpenCaseFromState() {
+      const item = getCurrentCase();
+      if (!item) return;
       document.getElementById('active-badge').textContent = item.type;
-      document.getElementById('case-title-input').value = item.title || '';
-      document.getElementById('mission-text').value = item.missionText || '';
-      document.getElementById('admin-text').value = item.adminText || '';
-      document.getElementById('medical-raw-input').value = item.medicalRaw || '';
-      document.getElementById('report-body').value = item.reportBody || '';
+
+      if (document.activeElement !== document.getElementById('case-title-input')) {
+        document.getElementById('case-title-input').value = item.title || '';
+      }
+      if (document.activeElement !== document.getElementById('mission-text')) {
+        document.getElementById('mission-text').value = item.missionText || '';
+      }
+      if (document.activeElement !== document.getElementById('admin-text')) {
+        document.getElementById('admin-text').value = item.adminText || '';
+      }
+      if (document.activeElement !== document.getElementById('medical-raw-input')) {
+        document.getElementById('medical-raw-input').value = item.medicalRaw || '';
+      }
+      if (document.activeElement !== document.getElementById('report-body')) {
+        document.getElementById('report-body').value = item.reportBody || '';
+      }
 
       renderFileChips('mission-files', item.missionFiles || [], 'mission');
       renderFileChips('admin-files', item.adminFiles || [], 'admin');
@@ -434,44 +613,52 @@
       return state.cases.find(c => c.id === state.currentCaseId);
     }
 
-    function updateCurrentCaseField(field, value) {
+    window.updateCurrentCaseField = function(field, value) {
       const item = getCurrentCase();
       if (!item) return;
       item[field] = value;
       item.updatedAt = new Date().toLocaleDateString('fr-FR');
-      saveState();
-    }
+      item.updatedAtTimestamp = Date.now();
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = setTimeout(() => persistCaseToCloud(item), 600);
+    };
 
-    function deleteCurrentCase() {
+    window.deleteCurrentCase = async function() {
       const item = getCurrentCase();
       if (!item) return;
       state.cases = state.cases.filter(c => c.id !== item.id);
-      saveState();
+      saveLocalCache();
+      if (state.user) {
+        try {
+          await deleteDoc(doc(db, 'shared_cases', item.id));
+        } catch (e) {}
+      }
       showToast('Dossier supprimé');
-      goHome();
-    }
+      window.goHome();
+    };
 
-    function handleFileDrop(event, zone) {
+    window.handleFileDrop = async function(event, zone) {
       const item = getCurrentCase();
       if (!item || !event.target.files) return;
       const names = Array.from(event.target.files).map(f => f.name);
       const prop = zone === 'mission' ? 'missionFiles' : (zone === 'admin' ? 'adminFiles' : 'medicalFiles');
       item[prop] = [...(item[prop] || []), ...names];
       item.updatedAt = new Date().toLocaleDateString('fr-FR');
-      saveState();
+      item.updatedAtTimestamp = Date.now();
+      await persistCaseToCloud(item);
       renderFileChips(`${zone}-files`, item[prop], zone);
       showToast(`${names.length} fichier(s) ajouté(s)`);
       event.target.value = '';
-    }
+    };
 
-    function removeFile(zone, index) {
+    window.removeFile = async function(zone, index) {
       const item = getCurrentCase();
       if (!item) return;
       const prop = zone === 'mission' ? 'missionFiles' : (zone === 'admin' ? 'adminFiles' : 'medicalFiles');
       item[prop].splice(index, 1);
-      saveState();
+      await persistCaseToCloud(item);
       renderFileChips(`${zone}-files`, item[prop], zone);
-    }
+    };
 
     function renderFileChips(containerId, files, zone) {
       const el = document.getElementById(containerId);
@@ -488,34 +675,46 @@
       `).join('');
     }
 
-    function generateOptionAChronology() {
+    function parseFrenchDateToTimestamp(dateStr) {
+      const m = dateStr.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (!m) return Number.MAX_SAFE_INTEGER;
+      return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime();
+    }
+
+    window.generateOptionAChronology = async function() {
       const item = getCurrentCase();
       if (!item) return;
       const raw = document.getElementById('medical-raw-input').value || '';
       item.medicalRaw = raw;
 
-      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const formatted = lines.map((line, index) => {
+      const parsedEntries = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
         const dateMatch = line.match(/(\d{2}\/\d{2}\/\d{4})/);
         const dateStr = dateMatch ? dateMatch[1] : 'Date à préciser';
+        const ts = dateMatch ? parseFrenchDateToTimestamp(dateMatch[1]) : Number.MAX_SAFE_INTEGER;
         let rest = line.replace(/^\d{2}\/\d{2}\/\d{4}\s*[-–:]?\s*/, '');
         const parts = rest.split(/\s*[:–-]\s+/);
         const natureAuthor = parts.length > 1 ? parts[0].trim() : 'Pièce médicale';
         const summary = parts.length > 1 ? parts.slice(1).join(' - ').trim() : rest;
-        return `• Pièce n° ${index + 1} – ${dateStr} – ${natureAuthor} : ${summary}`;
+        return { ts, dateStr, natureAuthor, summary };
       });
 
+      parsedEntries.sort((a, b) => a.ts - b.ts);
+
+      const formatted = parsedEntries.map((entry, index) =>
+        `• Pièce n° ${index + 1} – ${entry.dateStr} – ${entry.natureAuthor} : ${entry.summary}`
+      );
+
       item.optionALines = formatted;
-      saveState();
+      await persistCaseToCloud(item);
       renderOptionAPreview(formatted);
-      showToast('Chronologie Option A générée');
-    }
+      showToast('Chronologie triée et générée (Option A)');
+    };
 
     function renderOptionAPreview(lines) {
       const el = document.getElementById('option-a-preview');
       if (!el) return;
       if (!lines || !lines.length) {
-        el.innerHTML = `<p class="text-xs text-slate-400">Aperçu Option A : cliquez sur « Générer chronologie Option A » après avoir saisi vos extraits médicaux.</p>`;
+        el.innerHTML = `<p class="text-xs text-slate-400">Aperçu Option A : cliquez sur « Trier & générer Option A » après avoir saisi vos extraits médicaux.</p>`;
         return;
       }
       el.innerHTML = lines.map(line => {
@@ -527,7 +726,7 @@
       }).join('');
     }
 
-    function injectMissionIntoReport() {
+    window.injectMissionIntoReport = async function() {
       const item = getCurrentCase();
       if (!item) return;
       const missionBlock = [item.missionText, ...(item.missionFiles || []).map(f => `Document de mission : ${f}`)].filter(Boolean).join('\n');
@@ -535,11 +734,11 @@
       const textarea = document.getElementById('report-body');
       textarea.value = textarea.value.replace(/(I\.\s*MISSION[^\n]*\n)/i, `$1\n${missionBlock}\n`);
       item.reportBody = textarea.value;
-      saveState();
+      await persistCaseToCloud(item);
       showToast('Mission insérée dans le rapport');
-    }
+    };
 
-    function injectAdminIntoReport() {
+    window.injectAdminIntoReport = async function() {
       const item = getCurrentCase();
       if (!item) return;
       const adminBlock = [item.adminText, ...(item.adminFiles || []).map(f => `• Pièce administrative : ${f}`)].filter(Boolean).join('\n');
@@ -547,15 +746,15 @@
       const textarea = document.getElementById('report-body');
       textarea.value = textarea.value.replace(/(II\.\s*[^\n]*ADMINISTRATIFS[^\n]*\n)/i, `$1\n${adminBlock}\n`);
       item.reportBody = textarea.value;
-      saveState();
+      await persistCaseToCloud(item);
       showToast('Éléments administratifs insérés');
-    }
+    };
 
-    function injectMedicalIntoReport() {
+    window.injectMedicalIntoReport = async function() {
       const item = getCurrentCase();
       if (!item) return;
       if (!item.optionALines || !item.optionALines.length) {
-        generateOptionAChronology();
+        await window.generateOptionAChronology();
       }
       const medBlock = (item.optionALines || []).join('\n');
       if (!medBlock) return showToast('Aucune pièce médicale à injecter');
@@ -566,18 +765,18 @@
         textarea.value += `\n\nRAPPEL CHRONOLOGIQUE DES PIÈCES MÉDICALES\n${medBlock}\n`;
       }
       item.reportBody = textarea.value;
-      saveState();
+      await persistCaseToCloud(item);
       showToast('Chronologie médicale Option A injectée');
-    }
+    };
 
-    function updateWordFont() {
+    window.updateWordFont = function() {
       const select = document.getElementById('word-font-select');
       const textarea = document.getElementById('report-body');
       textarea.classList.remove('word-preview-sans', 'word-preview-serif', 'word-preview-georgia');
       textarea.classList.add(select.value);
-    }
+    };
 
-    async function copyFormattedForWord() {
+    window.copyFormattedForWord = async function() {
       const text = document.getElementById('report-body').value || '';
       const fontMap = {
         'word-preview-sans': 'Calibri, sans-serif',
@@ -608,9 +807,9 @@
 
       await navigator.clipboard.writeText(text);
       showToast('Texte copié dans le presse-papiers');
-    }
+    };
 
-    function downloadDocFile() {
+    window.downloadDocFile = function() {
       const item = getCurrentCase();
       const title = (item && item.title) ? item.title : 'Expertise_Medicale';
       const content = document.getElementById('report-body').value || '';
@@ -623,9 +822,9 @@
       a.click();
       URL.revokeObjectURL(url);
       showToast('Fichier .doc téléchargé');
-    }
+    };
 
-    function exportJsonBackup() {
+    window.exportJsonBackup = function() {
       const blob = new Blob([JSON.stringify({ cases: state.cases }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -634,22 +833,21 @@
       a.click();
       URL.revokeObjectURL(url);
       showToast('Sauvegarde .json exportée');
-    }
+    };
 
-    function importJsonBackup(event) {
+    window.importJsonBackup = async function(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         try {
           const data = JSON.parse(reader.result);
           if (Array.isArray(data.cases)) {
-            state.cases = data.cases;
-            saveState();
+            for (const c of data.cases) {
+              await persistCaseToCloud(c);
+            }
             renderHome();
-            showToast('Dossiers restaurés depuis le fichier .json');
-          } else {
-            showToast('Fichier .json invalide');
+            showToast('Dossiers importés dans la base');
           }
         } catch (e) {
           showToast('Erreur de lecture du fichier .json');
@@ -657,25 +855,7 @@
       };
       reader.readAsText(file);
       event.target.value = '';
-    }
-
-    function openCloudModal() {
-      document.getElementById('cloud-modal').classList.remove('hidden');
-    }
-
-    function closeCloudModal() {
-      document.getElementById('cloud-modal').classList.add('hidden');
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    loadState();
+    };
   </script>
 </body>
 </html>
