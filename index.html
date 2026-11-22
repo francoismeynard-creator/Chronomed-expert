@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChronoMed Expert — Espace Médecin Expert</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .word-preview-serif { font-family: "Times New Roman", Times, serif; }
+    .word-preview-sans { font-family: Calibri, "Segoe UI", Arial, sans-serif; }
+    .word-preview-georgia { font-family: Georgia, serif; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- BARRE SUPÉRIEURE -->
+  <header class="bg-slate-900 text-white px-4 py-3 shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button id="btn-home" onclick="goHome()" class="hidden items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-sm font-medium border border-slate-700 transition">
+          <span>←</span>
+          <span>Accueil (4 expertises)</span>
+        </button>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-lg tracking-tight text-white">ChronoMed Expert</span>
+            <span class="text-xs bg-blue-600/30 text-blue-200 border border-blue-500/40 px-2 py-0.5 rounded-full">Médecin Expert</span>
+          </div>
+          <p id="header-subtitle" class="text-xs text-slate-400">Sélection du cadre d'expertise & synchronisation Cloud</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="openCloudModal()" id="cloud-status-btn" class="flex items-center gap-2 bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/60 px-3 py-1.5 rounded-lg text-xs font-medium transition">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="cloud-status-text">Cloud actif (Espace local/synchro)</span>
+        </button>
+        <button onclick="exportJsonBackup()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium transition" title="Télécharger une sauvegarde JSON">
+          Sauvegarder (.json)
+        </button>
+        <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer" title="Charger une sauvegarde JSON">
+          Restaurer (.json)
+          <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- VUE 1 : ÉCRAN D'ACCUEIL (4 TYPES D'EXPERTISE) -->
+  <main id="view-home" class="flex-1 max-w-7xl w-full mx-auto px-4 py-8">
+    <div class="mb-8">
+      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">Choisissez le type d'expertise</h1>
+      <p class="text-slate-600 mt-1">Cliquez sur l'un des 4 cadres ci-dessous pour ouvrir l'espace structuré en 4 rectangles (Mission, Administratif, Médical, Rapport Word).</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-10">
+      <!-- 1. JUDICIAIRE -->
+      <div onclick="openNewCase('Judiciaire')" class="group cursor-pointer bg-white rounded-2xl border-2 border-slate-200 hover:border-blue-600 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">01 • Judiciaire</span>
+            <span class="text-slate-400 group-hover:text-blue-600 font-semibold text-sm transition">Ouvrir →</span>
+          </div>
+          <h2 class="text-xl font-bold text-slate-900 group-hover:text-blue-700 transition">Expertise Judiciaire</h2>
+          <p class="text-sm text-slate-600 mt-2">Tribunaux, Cours d'appel, CCI : respect du contradictoire, chefs de mission, bordereau de pièces et nomenclature Dintilhac.</p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span>4 rectangles : Mission • Admin • Médical • Corps</span>
+          <span class="font-medium text-blue-700">Nouveau dossier</span>
+        </div>
+      </div>
+
+      <!-- 2. ASSURANCE -->
+      <div onclick="openNewCase('Assurance')" class="group cursor-pointer bg-white rounded-2xl border-2 border-slate-200 hover:border-emerald-600 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">02 • Assurance</span>
+            <span class="text-slate-400 group-hover:text-emerald-600 font-semibold text-sm transition">Ouvrir →</span>
+          </div>
+          <h2 class="text-xl font-bold text-slate-900 group-hover:text-emerald-700 transition">Expertise d'Assurance</h2>
+          <p class="text-sm text-slate-600 mt-2">Expertises amiables contradictoires ou unilatérales : chronologie médicale, imputabilité, consolidation et postes de préjudice.</p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span>4 rectangles : Mission • Admin • Médical • Corps</span>
+          <span class="font-medium text-emerald-700">Nouveau dossier</span>
+        </div>
+      </div>
+
+      <!-- 3. MÉDICO-ADMINISTRATIF & SOCIÉTÉS -->
+      <div onclick="openNewCase('Médico-administratif')" class="group cursor-pointer bg-white rounded-2xl border-2 border-slate-200 hover:border-amber-600 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">03 • Médico-administratif & Sociétés</span>
+            <span class="text-slate-400 group-hover:text-amber-600 font-semibold text-sm transition">Ouvrir →</span>
+          </div>
+          <h2 class="text-xl font-bold text-slate-900 group-hover:text-amber-700 transition">Expertises Médico-Administratives & Sociétés</h2>
+          <p class="text-sm text-slate-600 mt-2">Contrôles employeurs, arrêts de travail, aptitude au poste, comités médicaux et évaluations d'entreprises.</p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span>4 rectangles : Mission • Admin • Médical • Corps</span>
+          <span class="font-medium text-amber-700">Nouveau dossier</span>
+        </div>
+      </div>
+
+      <!-- 4. TUTELLES -->
+      <div onclick="openNewCase('Tutelle')" class="group cursor-pointer bg-white rounded-2xl border-2 border-slate-200 hover:border-purple-600 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800">04 • Tutelles</span>
+            <span class="text-slate-400 group-hover:text-purple-600 font-semibold text-sm transition">Ouvrir →</span>
+          </div>
+          <h2 class="text-xl font-bold text-slate-900 group-hover:text-purple-700 transition">Tutelles & Mesures de Protection</h2>
+          <p class="text-sm text-slate-600 mt-2">Certificats médicaux circonstanciés, sauvegarde, curatelle, tutelle : altération des facultés personnelles et retentissement.</p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span>4 rectangles : Mission • Admin • Médical • Corps</span>
+          <span class="font-medium text-purple-700">Nouveau dossier</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOSSIERS EXISTANTS -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Dossiers en cours</h3>
+        <span id="cases-count" class="text-xs font-medium text-slate-500"></span>
+      </div>
+      <div id="cases-list" class="divide-y divide-slate-100"></div>
+    </section>
+  </main>
+
+  <!-- VUE 2 : ESPACE DE TRAVAIL EN 4 RECTANGLES -->
+  <main id="view-workspace" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+    <!-- Barre info dossier -->
+    <div class="bg-white rounded-xl border border-slate-200 p-4 mb-6 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+      <div class="flex items-center gap-3 flex-1 min-w-[260px]">
+        <span id="active-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">Judiciaire</span>
+        <input id="case-title-input" type="text" oninput="updateCurrentCaseField('title', this.value)" placeholder="Intitulé du dossier (ex. : M. X c/ Assureur)" class="text-lg font-bold text-slate-900 bg-transparent border-b border-transparent focus:border-blue-500 focus:outline-none w-full" />
+      </div>
+      <div class="flex items-center gap-2 text-xs text-slate-500">
+        <span id="save-indicator" class="text-emerald-600 font-medium">✓ Enregistré</span>
+        <button onclick="deleteCurrentCase()" class="ml-2 text-red-600 hover:text-red-800 font-medium px-2 py-1 rounded hover:bg-red-50 transition">Supprimer le dossier</button>
+      </div>
+    </div>
+
+    <!-- GRILLE DES 4 GRANDS RECTANGLES -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+      <!-- RECTANGLE 1 : LA MISSION -->
+      <section class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Rectangle 1 / 4</span>
+            <h2 class="text-lg font-bold text-slate-900">La Mission</h2>
+          </div>
+          <label class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">
+            + Déposer fichier mission
+            <input type="file" multiple onchange="handleFileDrop(event, 'mission')" class="hidden" />
+          </label>
+        </div>
+
+        <div id="mission-files" class="space-y-2 mb-3"></div>
+
+        <label class="text-xs font-semibold text-slate-700 mb-1">Chefs de mission / Objet de la demande / Références</label>
+        <textarea id="mission-text" rows="5" oninput="updateCurrentCaseField('missionText', this.value)" placeholder="Saisissez ou collez ici les chefs de mission, la juridiction, l'assureur, la société ou l'objet de la mesure..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y"></textarea>
+
+        <button onclick="injectMissionIntoReport()" class="mt-3 self-start bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+          Inserer la mission dans le corps du rapport →
+        </button>
+      </section>
+
+      <!-- RECTANGLE 2 : DOCUMENTS ADMINISTRATIFS -->
+      <section class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Rectangle 2 / 4</span>
+            <h2 class="text-lg font-bold text-slate-900">Documents Administratifs</h2>
+          </div>
+          <label class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">
+            + Déposer pièces admin
+            <input type="file" multiple onchange="handleFileDrop(event, 'admin')" class="hidden" />
+          </label>
+        </div>
+
+        <div id="admin-files" class="space-y-2 mb-3"></div>
+
+        <label class="text-xs font-semibold text-slate-700 mb-1">Notes & pièces administratives (convocations, AR, CNI, attestations, courriers)</label>
+        <textarea id="admin-text" rows="5" oninput="updateCurrentCaseField('adminText', this.value)" placeholder="Listez ou collez les éléments administratifs (date de convocation, pièces d'identité, attestations employeur, courriers des parties)..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none resize-y"></textarea>
+
+        <button onclick="injectAdminIntoReport()" class="mt-3 self-start bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+          Inserer les elements admin dans le rapport →
+        </button>
+      </section>
+
+      <!-- RECTANGLE 3 : DOCUMENTS MÉDICAUX (OPTION A CHRONOLOGIQUE) -->
+      <section class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Rectangle 3 / 4</span>
+            <h2 class="text-lg font-bold text-slate-900">Documents Médicaux (Option A)</h2>
+          </div>
+          <label class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">
+            + Déposer pièces médicales
+            <input type="file" multiple onchange="handleFileDrop(event, 'medical')" class="hidden" />
+          </label>
+        </div>
+
+        <div id="medical-files" class="space-y-2 mb-3"></div>
+
+        <label class="text-xs font-semibold text-slate-700 mb-1">Texte brut ou extraits de comptes-rendus à structurer (une pièce ou un extrait par bloc/ligne)</label>
+        <textarea id="medical-raw-input" rows="4" placeholder="Ex. : 15/01/2026 - Certificat médical initial Dr Martin : contusion épaule droite...&#10;02/02/2026 - Compte-rendu IRM Clinique : tendinopathie..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none resize-y"></textarea>
+
+        <div class="flex flex-wrap items-center gap-2 mt-3">
+          <button onclick="generateOptionAChronology()" class="bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+            Générer chronologie Option A
+          </button>
+          <button onclick="injectMedicalIntoReport()" class="bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+            Injecter dans le corps du rapport →
+          </button>
+        </div>
+
+        <div id="option-a-preview" class="mt-4 bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm text-slate-800 space-y-1.5 max-h-48 overflow-y-auto"></div>
+      </section>
+
+      <!-- RECTANGLE 4 : CORPS DE L'EXPERTISE (PRÊT POUR WORD WINDOWS) -->
+      <section class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-sm flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Rectangle 4 / 4</span>
+            <h2 class="text-lg font-bold text-slate-900">Corps de l'Expertise (Word)</h2>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="word-font-select" onchange="updateWordFont()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium bg-white">
+              <option value="word-preview-sans">Calibri (Word)</option>
+              <option value="word-preview-serif">Times New Roman</option>
+              <option value="word-preview-georgia">Georgia</option>
+            </select>
+            <button onclick="copyFormattedForWord()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+              Copier pour Word (Ctrl+V)
+            </button>
+            <button onclick="downloadDocFile()" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+              Export .doc
+            </button>
+          </div>
+        </div>
+
+        <textarea id="report-body" rows="14" oninput="updateCurrentCaseField('reportBody', this.value)" class="w-full rounded-xl border border-slate-300 p-3.5 text-sm leading-relaxed word-preview-sans focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none resize-y flex-1"></textarea>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- MODALE CLOUD / SYNCHRONISATION -->
+  <div id="cloud-modal" class="hidden fixed inset-0 bg-slate-950/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Synchronisation Cloud & Sauvegarde</h3>
+        <button onclick="closeCloudModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <p class="text-sm text-slate-600 mb-4">
+        Vos dossiers sont enregistrés automatiquement dans votre navigateur et peuvent être exportés/restaurés à tout moment via le fichier <strong>.json</strong> sur votre Mac, votre PC Windows ou votre téléphone.
+      </p>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700 space-y-2 mb-4">
+        <p class="font-semibold text-slate-900">Astuce multi-postes (Mac / Windows / Mobile) :</p>
+        <p>1. Cliquez sur <strong>Sauvegarder (.json)</strong> pour récupérer votre fichier de dossiers.</p>
+        <p>2. Ouvrez l'application sur votre autre ordinateur ou téléphone et cliquez sur <strong>Restaurer (.json)</strong>.</p>
+      </div>
+      <div class="flex justify-end">
+        <button onclick="closeCloudModal()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-semibold">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium z-50"></div>
+
+  <script>
+    const STORAGE_KEY = 'chronomed_expert_cases_v1';
+
+    const DEFAULT_TEMPLATES = {
+      'Judiciaire': `RAPPORT D'EXPERTISE MÉDICALE JUDICIAIRE\n\nI. MISSION\n\nII. PIÈCES ADMINISTRATIVES ET CONVOCATIONS\n\nIII. RAPPEL CHRONOLOGIQUE DES PIÈCES MÉDICALES\n\nIV. ANAMNÈSE, DOLÉANCES ET EXAMEN CLINIQUE\n\nV. DISCUSSION MÉDICO-LÉGALE ET CONCLUSIONS\n`,
+      'Assurance': `RAPPORT D'EXPERTISE MÉDICALE (ASSURANCE)\n\nI. CADRE DE LA MISSION\n\nII. ÉLÉMENTS ADMINISTRATIFS\n\nIII. CHRONOLOGIE MÉDICALE\n\nIV. EXAMEN CLINIQUE ET ÉVALUATION DES POSTES DE PRÉJUDICE\n\nV. CONCLUSIONS\n`,
+      'Médico-administratif': `RAPPORT D'EXPERTISE MÉDICO-ADMINISTRATIVE / SOCIÉTÉ\n\nI. OBJET DE LA DEMANDE\n\nII. ÉLÉMENTS ADMINISTRATIFS ET PROFESSIONNELS\n\nIII. HISTORIQUE MÉDICAL CHRONOLOGIQUE\n\nIV. CONSTATATIONS ET APPRÉCIATION MÉDICO-ADMINISTRATIVE\n\nV. AVIS ET CONCLUSIONS\n`,
+      'Tutelle': `CERTIFICAT MÉDICAL CIRCONSTANCIÉ / RAPPORT D'ÉVALUATION (MESURE DE PROTECTION)\n\nI. OBJET DE LA DEMANDE\n\nII. ÉLÉMENTS ADMINISTRATIFS ET FAMILIAUX\n\nIII. ANTÉCÉDENTS ET CHRONOLOGIE MÉDICALE\n\nIV. ÉTAT CLINIQUE ET ALTÉRATION DES FACULTÉS PERSONNELLES\n\nV. CONCLUSIONS SUR LA MESURE ENVISAGEABLE\n`
+    };
+
+    let state = {
+      cases: [],
+      currentCaseId: null
+    };
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.cases)) {
+            state.cases = parsed.cases;
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+
+      if (state.cases.length === 0) {
+        state.cases.push({
+          id: 'demo-1',
+          type: 'Judiciaire',
+          title: 'Dossier Démo — Traumatisme épaule droite',
+          updatedAt: new Date().toLocaleDateString('fr-FR'),
+          missionFiles: ['Ordonnance_designation.pdf'],
+          missionText: 'Déterminer les lésions imputables, fixer la date de consolidation et évaluer les postes de préjudice selon la nomenclature Dintilhac.',
+          adminFiles: ['Convocation_AR.pdf', 'CNI_personne_expertisee.jpg'],
+          adminText: 'Convocation adressée par lettre recommandée avec accusé de réception ; présence de la personne expertisée et de son conseil.',
+          medicalFiles: ['CMI_Dr_Martin.pdf', 'CR_IRM_epaule.pdf'],
+          medicalRaw: '12/01/2026 - Certificat médical initial (Dr Martin) : contusion et limitation douloureuse de l\'épaule droite.\n28/01/2026 - Compte-rendu IRM (Clinique du Parc) : tendinopathie de la coiffe des rotateurs sans rupture transfixiante.',
+          optionALines: [
+            '• Pièce n° 1 – 12/01/2026 – Certificat médical initial (Dr Martin) : Constatation d\'une contusion et d\'une limitation douloureuse de l\'épaule droite.',
+            '• Pièce n° 2 – 28/01/2026 – Compte-rendu IRM (Clinique du Parc) : Mise en évidence d\'une tendinopathie de la coiffe des rotateurs sans rupture transfixiante.'
+          ],
+          reportBody: DEFAULT_TEMPLATES['Judiciaire']
+        });
+        saveState();
+      }
+      renderHome();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ cases: state.cases }));
+        const ind = document.getElementById('save-indicator');
+        if (ind) {
+          ind.textContent = '✓ Enregistré';
+          ind.className = 'text-emerald-600 font-medium';
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function goHome() {
+      state.currentCaseId = null;
+      document.getElementById('view-workspace').classList.add('hidden');
+      document.getElementById('view-home').classList.remove('hidden');
+      document.getElementById('btn-home').classList.add('hidden');
+      document.getElementById('header-subtitle').textContent = "Sélection du cadre d'expertise & synchronisation";
+      renderHome();
+    }
+
+    function renderHome() {
+      const listEl = document.getElementById('cases-list');
+      const countEl = document.getElementById('cases-count');
+      countEl.textContent = `${state.cases.length} dossier(s)`;
+
+      if (state.cases.length === 0) {
+        listEl.innerHTML = `<p class="text-sm text-slate-500 py-4">Aucun dossier enregistré pour le moment. Cliquez sur l'un des 4 cadres ci-dessus pour démarrer.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = state.cases.map(c => `
+        <div onclick="openExistingCase('${c.id}')" class="py-3.5 flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50 px-2 rounded-lg transition">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">${escapeHtml(c.type)}</span>
+              <span class="font-semibold text-slate-900">${escapeHtml(c.title || 'Dossier sans titre')}</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Mis à jour : ${escapeHtml(c.updatedAt || '')}</p>
+          </div>
+          <span class="text-sm font-medium text-blue-600">Ouvrir →</span>
+        </div>
+      `).join('');
+    }
+
+    function openNewCase(type) {
+      const newCase = {
+        id: 'case-' + Date.now(),
+        type,
+        title: `Nouvelle expertise (${type})`,
+        updatedAt: new Date().toLocaleDateString('fr-FR'),
+        missionFiles: [],
+        missionText: '',
+        adminFiles: [],
+        adminText: '',
+        medicalFiles: [],
+        medicalRaw: '',
+        optionALines: [],
+        reportBody: DEFAULT_TEMPLATES[type] || DEFAULT_TEMPLATES['Judiciaire']
+      };
+      state.cases.unshift(newCase);
+      saveState();
+      openExistingCase(newCase.id);
+    }
+
+    function openExistingCase(caseId) {
+      const item = state.cases.find(c => c.id === caseId);
+      if (!item) return;
+      state.currentCaseId = item.id;
+
+      document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('view-workspace').classList.remove('hidden');
+      document.getElementById('btn-home').classList.remove('hidden');
+      document.getElementById('btn-home').classList.add('inline-flex');
+      document.getElementById('header-subtitle').textContent = `Cadre : ${item.type} — 4 espaces de dépôt & rédaction`;
+
+      document.getElementById('active-badge').textContent = item.type;
+      document.getElementById('case-title-input').value = item.title || '';
+      document.getElementById('mission-text').value = item.missionText || '';
+      document.getElementById('admin-text').value = item.adminText || '';
+      document.getElementById('medical-raw-input').value = item.medicalRaw || '';
+      document.getElementById('report-body').value = item.reportBody || '';
+
+      renderFileChips('mission-files', item.missionFiles || [], 'mission');
+      renderFileChips('admin-files', item.adminFiles || [], 'admin');
+      renderFileChips('medical-files', item.medicalFiles || [], 'medical');
+      renderOptionAPreview(item.optionALines || []);
+    }
+
+    function getCurrentCase() {
+      return state.cases.find(c => c.id === state.currentCaseId);
+    }
+
+    function updateCurrentCaseField(field, value) {
+      const item = getCurrentCase();
+      if (!item) return;
+      item[field] = value;
+      item.updatedAt = new Date().toLocaleDateString('fr-FR');
+      saveState();
+    }
+
+    function deleteCurrentCase() {
+      const item = getCurrentCase();
+      if (!item) return;
+      state.cases = state.cases.filter(c => c.id !== item.id);
+      saveState();
+      showToast('Dossier supprimé');
+      goHome();
+    }
+
+    function handleFileDrop(event, zone) {
+      const item = getCurrentCase();
+      if (!item || !event.target.files) return;
+      const names = Array.from(event.target.files).map(f => f.name);
+      const prop = zone === 'mission' ? 'missionFiles' : (zone === 'admin' ? 'adminFiles' : 'medicalFiles');
+      item[prop] = [...(item[prop] || []), ...names];
+      item.updatedAt = new Date().toLocaleDateString('fr-FR');
+      saveState();
+      renderFileChips(`${zone}-files`, item[prop], zone);
+      showToast(`${names.length} fichier(s) ajouté(s)`);
+      event.target.value = '';
+    }
+
+    function removeFile(zone, index) {
+      const item = getCurrentCase();
+      if (!item) return;
+      const prop = zone === 'mission' ? 'missionFiles' : (zone === 'admin' ? 'adminFiles' : 'medicalFiles');
+      item[prop].splice(index, 1);
+      saveState();
+      renderFileChips(`${zone}-files`, item[prop], zone);
+    }
+
+    function renderFileChips(containerId, files, zone) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      if (!files.length) {
+        el.innerHTML = `<p class="text-xs text-slate-400 italic">Aucun fichier déposé pour l'instant.</p>`;
+        return;
+      }
+      el.innerHTML = files.map((name, idx) => `
+        <div class="flex items-center justify-between bg-slate-100 text-slate-800 px-3 py-1.5 rounded-lg text-xs">
+          <span class="truncate font-medium">📎 ${escapeHtml(name)}</span>
+          <button onclick="removeFile('${zone}', ${idx})" class="text-slate-400 hover:text-red-600 ml-2 font-bold">&times;</button>
+        </div>
+      `).join('');
+    }
+
+    function generateOptionAChronology() {
+      const item = getCurrentCase();
+      if (!item) return;
+      const raw = document.getElementById('medical-raw-input').value || '';
+      item.medicalRaw = raw;
+
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const formatted = lines.map((line, index) => {
+        const dateMatch = line.match(/(\d{2}\/\d{2}\/\d{4})/);
+        const dateStr = dateMatch ? dateMatch[1] : 'Date à préciser';
+        let rest = line.replace(/^\d{2}\/\d{2}\/\d{4}\s*[-–:]?\s*/, '');
+        const parts = rest.split(/\s*[:–-]\s+/);
+        const natureAuthor = parts.length > 1 ? parts[0].trim() : 'Pièce médicale';
+        const summary = parts.length > 1 ? parts.slice(1).join(' - ').trim() : rest;
+        return `• Pièce n° ${index + 1} – ${dateStr} – ${natureAuthor} : ${summary}`;
+      });
+
+      item.optionALines = formatted;
+      saveState();
+      renderOptionAPreview(formatted);
+      showToast('Chronologie Option A générée');
+    }
+
+    function renderOptionAPreview(lines) {
+      const el = document.getElementById('option-a-preview');
+      if (!el) return;
+      if (!lines || !lines.length) {
+        el.innerHTML = `<p class="text-xs text-slate-400">Aperçu Option A : cliquez sur « Générer chronologie Option A » après avoir saisi vos extraits médicaux.</p>`;
+        return;
+      }
+      el.innerHTML = lines.map(line => {
+        const m = line.match(/^(• Pièce n° \d+ – [^–]+ – [^\:]+)(\s*:\s*)(.*)$/);
+        if (m) {
+          return `<div><strong>${escapeHtml(m[1])}</strong>${escapeHtml(m[2])}${escapeHtml(m[3])}</div>`;
+        }
+        return `<div>${escapeHtml(line)}</div>`;
+      }).join('');
+    }
+
+    function injectMissionIntoReport() {
+      const item = getCurrentCase();
+      if (!item) return;
+      const missionBlock = [item.missionText, ...(item.missionFiles || []).map(f => `Document de mission : ${f}`)].filter(Boolean).join('\n');
+      if (!missionBlock) return showToast('Rien à insérer dans Mission');
+      const textarea = document.getElementById('report-body');
+      textarea.value = textarea.value.replace(/(I\.\s*MISSION[^\n]*\n)/i, `$1\n${missionBlock}\n`);
+      item.reportBody = textarea.value;
+      saveState();
+      showToast('Mission insérée dans le rapport');
+    }
+
+    function injectAdminIntoReport() {
+      const item = getCurrentCase();
+      if (!item) return;
+      const adminBlock = [item.adminText, ...(item.adminFiles || []).map(f => `• Pièce administrative : ${f}`)].filter(Boolean).join('\n');
+      if (!adminBlock) return showToast('Rien à insérer en Administratif');
+      const textarea = document.getElementById('report-body');
+      textarea.value = textarea.value.replace(/(II\.\s*[^\n]*ADMINISTRATIFS[^\n]*\n)/i, `$1\n${adminBlock}\n`);
+      item.reportBody = textarea.value;
+      saveState();
+      showToast('Éléments administratifs insérés');
+    }
+
+    function injectMedicalIntoReport() {
+      const item = getCurrentCase();
+      if (!item) return;
+      if (!item.optionALines || !item.optionALines.length) {
+        generateOptionAChronology();
+      }
+      const medBlock = (item.optionALines || []).join('\n');
+      if (!medBlock) return showToast('Aucune pièce médicale à injecter');
+      const textarea = document.getElementById('report-body');
+      if (/III\.\s*[^\n]*(CHRONOLOGIQUE|MÉDICALE)[^\n]*\n/i.test(textarea.value)) {
+        textarea.value = textarea.value.replace(/(III\.\s*[^\n]*(CHRONOLOGIQUE|MÉDICALE)[^\n]*\n)/i, `$1\n${medBlock}\n`);
+      } else {
+        textarea.value += `\n\nRAPPEL CHRONOLOGIQUE DES PIÈCES MÉDICALES\n${medBlock}\n`;
+      }
+      item.reportBody = textarea.value;
+      saveState();
+      showToast('Chronologie médicale Option A injectée');
+    }
+
+    function updateWordFont() {
+      const select = document.getElementById('word-font-select');
+      const textarea = document.getElementById('report-body');
+      textarea.classList.remove('word-preview-sans', 'word-preview-serif', 'word-preview-georgia');
+      textarea.classList.add(select.value);
+    }
+
+    async function copyFormattedForWord() {
+      const text = document.getElementById('report-body').value || '';
+      const fontMap = {
+        'word-preview-sans': 'Calibri, sans-serif',
+        'word-preview-serif': '"Times New Roman", serif',
+        'word-preview-georgia': 'Georgia, serif'
+      };
+      const fontFamily = fontMap[document.getElementById('word-font-select').value] || 'Calibri, sans-serif';
+
+      const htmlParagraphs = text.split(/\n/).map(line => {
+        const trimmed = line.trim();
+        if (!trimmed) return '<p><br></p>';
+        const optionAMatch = trimmed.match(/^(•\s*Pièce n° \d+ – [^–]+ – [^\:]+)(\s*:\s*)(.*)$/);
+        if (optionAMatch) {
+          return `<p style="font-family:${fontFamily};font-size:11pt;margin:4pt 0;"><strong>${escapeHtml(optionAMatch[1])}</strong>${escapeHtml(optionAMatch[2])}${escapeHtml(optionAMatch[3])}</p>`;
+        }
+        return `<p style="font-family:${fontFamily};font-size:11pt;margin:4pt 0;">${escapeHtml(trimmed)}</p>`;
+      }).join('');
+
+      try {
+        if (navigator.clipboard && window.ClipboardItem) {
+          const blobHtml = new Blob([htmlParagraphs], { type: 'text/html' });
+          const blobText = new Blob([text], { type: 'text/plain' });
+          await navigator.clipboard.write([new ClipboardItem({ 'text/html': blobHtml, 'text/plain': blobText })]);
+          showToast('Copié pour Word (mise en forme conservée)');
+          return;
+        }
+      } catch (e) {}
+
+      await navigator.clipboard.writeText(text);
+      showToast('Texte copié dans le presse-papiers');
+    }
+
+    function downloadDocFile() {
+      const item = getCurrentCase();
+      const title = (item && item.title) ? item.title : 'Expertise_Medicale';
+      const content = document.getElementById('report-body').value || '';
+      const htmlContent = `<html><head><meta charset="utf-8"></head><body>${content.split('\n').map(l => `<p>${escapeHtml(l)}</p>`).join('')}</body></html>`;
+      const blob = new Blob([htmlContent], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${title.replace(/[^a-zA-Z0-9_-]/g, '_')}.doc`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Fichier .doc téléchargé');
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify({ cases: state.cases }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `chronomed-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Sauvegarde .json exportée');
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.cases)) {
+            state.cases = data.cases;
+            saveState();
+            renderHome();
+            showToast('Dossiers restaurés depuis le fichier .json');
+          } else {
+            showToast('Fichier .json invalide');
+          }
+        } catch (e) {
+          showToast('Erreur de lecture du fichier .json');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function openCloudModal() {
+      document.getElementById('cloud-modal').classList.remove('hidden');
+    }
+
+    function closeCloudModal() {
+      document.getElementById('cloud-modal').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
