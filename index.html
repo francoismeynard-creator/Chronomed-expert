@@ -28,7 +28,7 @@
   <header class="bg-slate-900 text-white px-4 py-3 shadow-md sticky top-0 z-30">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <button id="btn-home" onclick="goHome()" class="hidden items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-sm font-medium border border-slate-700 transition">
+        <button id="btn-home" type="button" onclick="goHome()" class="hidden items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-sm font-medium border border-slate-700 transition">
           <span>←</span>
           <span>Accueil</span>
         </button>
@@ -42,11 +42,11 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <button onclick="openAuthModal()" id="cloud-status-btn" class="flex items-center gap-2 bg-amber-950/80 hover:bg-amber-900 text-amber-200 border border-amber-700/60 px-3 py-1.5 rounded-lg text-xs font-medium transition">
+        <button type="button" onclick="openAuthModal()" id="cloud-status-btn" class="flex items-center gap-2 bg-amber-950/80 hover:bg-amber-900 text-amber-200 border border-amber-700/60 px-3 py-1.5 rounded-lg text-xs font-medium transition">
           <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span id="cloud-status-text">Se connecter au Cloud</span>
         </button>
-        <button onclick="exportJsonBackup()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium transition">
+        <button type="button" onclick="exportJsonBackup()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium transition">
           Sauvegarder (.json)
         </button>
         <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">
@@ -63,7 +63,7 @@
       <p class="text-sm text-blue-900">
         <strong>Synchronisation Cloud :</strong> Connectez-vous avec votre e-mail et mot de passe pour synchroniser vos dossiers et vos trames par défaut sur tous vos appareils.
       </p>
-      <button onclick="openAuthModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg text-xs font-semibold transition">
+      <button type="button" onclick="openAuthModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg text-xs font-semibold transition">
         Connexion / Créer un compte
       </button>
     </div>
@@ -73,7 +73,7 @@
   <main id="view-home" class="flex-1 max-w-7xl w-full mx-auto px-4 py-8">
     <div class="mb-6">
       <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">Choisissez le type d'expertise ou vos trames</h1>
-      <p class="text-slate-600 mt-1">Cliquez sur <strong>Ouvrir</strong> pour accéder aux dossiers existants d'un cadre d'expertise, ou sur <strong>+ Nouveau dossier</strong> pour en créer un.</p>
+      <p class="text-slate-600 mt-1">Cliquez sur <strong>Ouvrir les dossiers</strong> pour consulter les dossiers existants d'un cadre d'expertise, ou sur <strong>+ Nouveau dossier</strong> pour en créer un.</p>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
@@ -87,10 +87,10 @@
           <p class="text-sm text-slate-600 mt-2">Tribunaux, Cours d'appel, CCI : lecture PDF (texte et scan OCR), extraction des questions, trames judiciaires et rapport Word.</p>
         </div>
         <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-          <button onclick="openCasesByType('Judiciaire')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
+          <button type="button" onclick="openCasesByType('Judiciaire')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
             Ouvrir les dossiers →
           </button>
-          <button onclick="openNewCase('Judiciaire')" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+          <button type="button" onclick="openNewCase('Judiciaire')" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
             + Nouveau dossier
           </button>
         </div>
@@ -106,10 +106,10 @@
           <p class="text-sm text-slate-600 mt-2">Expertises amiables contradictoires ou unilatérales : lecture PDF, questions, chronologie médicale et postes de préjudice.</p>
         </div>
         <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-          <button onclick="openCasesByType('Assurance')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
+          <button type="button" onclick="openCasesByType('Assurance')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
             Ouvrir les dossiers →
           </button>
-          <button onclick="openNewCase('Assurance')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+          <button type="button" onclick="openNewCase('Assurance')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
             + Nouveau dossier
           </button>
         </div>
@@ -125,10 +125,10 @@
           <p class="text-sm text-slate-600 mt-2">Contrôles employeurs, arrêts de travail, aptitude au poste, comités médicaux et évaluations d'entreprises.</p>
         </div>
         <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-          <button onclick="openCasesByType('Médico-administratif')" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
+          <button type="button" onclick="openCasesByType('Médico-administratif')" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
             Ouvrir les dossiers →
           </button>
-          <button onclick="openNewCase('Médico-administratif')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+          <button type="button" onclick="openNewCase('Médico-administratif')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
             + Nouveau dossier
           </button>
         </div>
@@ -144,10 +144,10 @@
           <p class="text-sm text-slate-600 mt-2">Charge votre trame par défaut. Déposer le PDF de mission extrait automatiquement l'identité de la personne à protéger.</p>
         </div>
         <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-          <button onclick="openCasesByType('Tutelle')" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
+          <button type="button" onclick="openCasesByType('Tutelle')" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
             Ouvrir les dossiers →
           </button>
-          <button onclick="openNewCase('Tutelle')" class="bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+          <button type="button" onclick="openNewCase('Tutelle')" class="bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
             + Nouveau dossier
           </button>
         </div>
@@ -155,19 +155,19 @@
     </div>
 
     <!-- 5. RECTANGLE : DOCUMENTS & TRAMES PAR DÉFAUT -->
-    <div onclick="openTemplatesLibrary()" class="group cursor-pointer bg-slate-900 text-white rounded-2xl border-2 border-slate-800 hover:border-indigo-400 p-6 shadow-sm hover:shadow-md transition mb-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="bg-slate-900 text-white rounded-2xl border-2 border-slate-800 hover:border-indigo-400 p-6 shadow-sm hover:shadow-md transition mb-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <div class="flex items-center gap-2 mb-2">
           <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">05 • Bibliothèque & Modèles</span>
           <span id="templates-badge-count" class="text-xs text-slate-400">Trames et documents synchronisés</span>
         </div>
-        <h2 class="text-xl font-bold text-white group-hover:text-indigo-300 transition">Documents & Trames par défaut</h2>
+        <h2 class="text-xl font-bold text-white">Documents & Trames par défaut</h2>
         <p class="text-sm text-slate-300 mt-1">Créez et classez vos trames (Judiciaire, Examen clinique judiciaire, Assurance, Médico-administratif, Tutelles) en choisissant pour chacune le type d'expertise associé.</p>
       </div>
       <div class="shrink-0">
-        <span class="inline-flex items-center gap-2 bg-indigo-600 group-hover:bg-indigo-500 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+        <button type="button" onclick="openTemplatesLibrary()" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition">
           Gérer mes trames & documents →
-        </span>
+        </button>
       </div>
     </div>
 
@@ -189,7 +189,7 @@
         <h1 id="type-view-title" class="text-2xl sm:text-3xl font-bold text-slate-900">Dossiers d'expertise</h1>
         <p class="text-slate-600 text-sm mt-1">Sélectionnez un dossier existant pour le reprendre ou créez-en un nouveau.</p>
       </div>
-      <button id="type-view-new-btn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition">
+      <button id="type-view-new-btn" type="button" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition">
         + Nouveau dossier
       </button>
     </div>
@@ -208,9 +208,11 @@
       </div>
       <div class="flex items-center gap-2 text-xs text-slate-500">
         <span id="save-indicator" class="text-emerald-600 font-medium">✓ Synchronisé</span>
-        <button onclick="deleteCurrentCase()" class="ml-2 text-red-600 hover:text-red-800 font-medium px-2 py-1 rounded hover:bg-red-50 transition">Supprimer</button>
+        <button type="button" onclick="deleteCurrentCase()" class="ml-2 text-red-600 hover:text-red-800 font-medium px-2 py-1 rounded hover:bg-red-50 transition">Supprimer</button>
       </div>
     </div>
+
+    <p id="pdf-extract-status" class="text-xs text-blue-700 font-medium mb-4 hidden bg-blue-50 border border-blue-200 rounded-xl px-4 py-2"></p>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
@@ -228,7 +230,6 @@
         </div>
 
         <div id="mission-files" class="space-y-2 mb-3"></div>
-        <p id="pdf-extract-status" class="text-xs text-blue-700 font-medium mb-2 hidden"></p>
 
         <label id="mission-input-label" class="text-xs font-semibold text-slate-700 mb-1">Glissez un PDF (texte ou scan) sur ce rectangle, cliquez sur le bouton ci-dessus ou collez le texte de la mission</label>
         <textarea id="mission-text" rows="5" oninput="updateCurrentCaseField('missionText', this.value)" placeholder="Glissez un PDF ici ou cliquez sur « + Déposer PDF / fichier mission » pour extraire le texte automatiquement..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y"></textarea>
@@ -236,10 +237,10 @@
         <!-- MODE STANDARD -->
         <div id="mission-questions-mode" class="mt-3 flex flex-col">
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="extractQuestionsFromMission()" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+            <button type="button" onclick="extractQuestionsFromMission()" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
               Récupérer les questions de la mission
             </button>
-            <button onclick="injectQuestionsIntoReport()" class="bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+            <button type="button" onclick="injectQuestionsIntoReport()" class="bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
               Insérer uniquement les questions & réponses →
             </button>
           </div>
@@ -247,7 +248,7 @@
           <div class="mt-4 bg-blue-50/50 border border-blue-200/80 rounded-xl p-3">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-bold text-blue-900">Questions récupérées dans la mission (modifiables avant insertion)</span>
-              <button onclick="addManualQuestion()" class="text-xs font-semibold text-blue-700 hover:text-blue-900">+ Ajouter une question</button>
+              <button type="button" onclick="addManualQuestion()" class="text-xs font-semibold text-blue-700 hover:text-blue-900">+ Ajouter une question</button>
             </div>
             <textarea id="mission-questions-list" rows="4" oninput="updateCurrentCaseField('missionQuestionsText', this.value)" placeholder="Les questions extraites apparaîtront ici (une question par ligne)..." class="w-full rounded-lg border border-blue-200 bg-white p-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none resize-y"></textarea>
           </div>
@@ -256,10 +257,10 @@
         <!-- MODE TUTELLE -->
         <div id="mission-tutelle-mode" class="hidden mt-3 flex flex-col">
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="extractIdentityFromMission()" class="bg-purple-600 hover:bg-purple-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+            <button type="button" onclick="extractIdentityFromMission()" class="bg-purple-600 hover:bg-purple-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
               Récupérer l'identité de la personne
             </button>
-            <button onclick="injectIdentityIntoReport()" class="bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+            <button type="button" onclick="injectIdentityIntoReport()" class="bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
               Insérer l'identité dans la trame →
             </button>
           </div>
@@ -292,13 +293,13 @@
         <label class="text-xs font-semibold text-slate-700 mb-1">Notes & pièces administratives (convocations, AR, CNI, attestations, courriers)</label>
         <textarea id="admin-text" rows="5" oninput="updateCurrentCaseField('adminText', this.value)" placeholder="Listez ou collez les éléments administratifs (date de convocation, pièces d'identité, attestations employeur, courriers des parties)..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none resize-y"></textarea>
 
-        <button onclick="injectAdminIntoReport()" class="mt-3 self-start bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+        <button type="button" onclick="injectAdminIntoReport()" class="mt-3 self-start bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
           Insérer les éléments admin dans le rapport →
         </button>
       </section>
 
       <!-- RECTANGLE 3 : DOCUMENTS MÉDICAUX (OPTION A CHRONOLOGIQUE) -->
-      <section class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-sm flex flex-col">
+      <section id="medical-drop-zone" class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-sm flex flex-col transition">
         <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
           <div>
             <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Rectangle 3 / 4</span>
@@ -306,20 +307,20 @@
           </div>
           <label class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">
             + Déposer pièces médicales
-            <input type="file" multiple onchange="handleFileDrop(event, 'medical')" class="hidden" />
+            <input type="file" accept=".pdf,.txt,.md,application/pdf,text/plain" multiple onchange="handleFileDrop(event, 'medical')" class="hidden" />
           </label>
         </div>
 
         <div id="medical-files" class="space-y-2 mb-3"></div>
 
-        <label class="text-xs font-semibold text-slate-700 mb-1">Texte brut ou extraits de comptes-rendus (tri chronologique automatique par date JJ/MM/AAAA)</label>
+        <label class="text-xs font-semibold text-slate-700 mb-1">Glissez un PDF (texte ou scan) sur ce rectangle ou saisissez vos extraits médicaux (tri chronologique automatique par date JJ/MM/AAAA)</label>
         <textarea id="medical-raw-input" rows="4" oninput="updateCurrentCaseField('medicalRaw', this.value)" placeholder="Ex. : 28/01/2026 - Compte-rendu IRM (Clinique) : tendinopathie...&#10;15/01/2026 - Certificat médical initial (Dr Martin) : contusion..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none resize-y"></textarea>
 
         <div class="flex flex-wrap items-center gap-2 mt-3">
-          <button onclick="generateOptionAChronology()" class="bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+          <button type="button" onclick="generateOptionAChronology()" class="bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
             Trier & générer Option A
           </button>
-          <button onclick="injectMedicalIntoReport()" class="bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+          <button type="button" onclick="injectMedicalIntoReport()" class="bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
             Injecter dans le corps du rapport →
           </button>
         </div>
@@ -343,10 +344,10 @@
               <option value="word-preview-serif">Times New Roman</option>
               <option value="word-preview-georgia">Georgia</option>
             </select>
-            <button onclick="copyFormattedForWord()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+            <button type="button" onclick="copyFormattedForWord()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">
               Copier pour Word (Ctrl+V)
             </button>
-            <button onclick="downloadDocFile()" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+            <button type="button" onclick="downloadDocFile()" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">
               Export .doc
             </button>
           </div>
@@ -366,10 +367,10 @@
         <p class="text-slate-600 text-sm mt-1">Créez autant de trames ou de documents que vous le souhaitez et choisissez pour chacun son type d'expertise et son usage.</p>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
-        <button onclick="addTemplateItem()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+        <button type="button" onclick="addTemplateItem()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition">
           + Ajouter une trame / document
         </button>
-        <button onclick="saveAllTemplatesToCloud()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition">
+        <button type="button" onclick="saveAllTemplatesToCloud()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition">
           Enregistrer & Synchroniser
         </button>
       </div>
@@ -377,11 +378,11 @@
 
     <div class="bg-white rounded-xl border border-slate-200 p-3 mb-6 flex flex-wrap items-center gap-2 shadow-sm">
       <span class="text-xs font-bold text-slate-600 px-2">Afficher :</span>
-      <button onclick="setTemplateFilter('ALL')" id="filter-btn-ALL" class="tpl-filter-btn bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">Tous</button>
-      <button onclick="setTemplateFilter('Judiciaire')" id="filter-btn-Judiciaire" class="tpl-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition">01 • Judiciaire</button>
-      <button onclick="setTemplateFilter('Assurance')" id="filter-btn-Assurance" class="tpl-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition">02 • Assurance</button>
-      <button onclick="setTemplateFilter('Médico-administratif')" id="filter-btn-Médico-administratif" class="tpl-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition">03 • Médico-administratif</button>
-      <button onclick="setTemplateFilter('Tutelle')" id="filter-btn-Tutelle" class="tpl-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition">04 • Tutelles & Curatelles</button>
+      <button type="button" onclick="setTemplateFilter('ALL')" id="filter-btn-ALL" class="tpl-filter-btn bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">Tous</button>
+      <button type="button" onclick="setTemplateFilter('Judiciaire')" id="filter-btn-Judiciaire" class="tpl-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition">01 • Judiciaire</button>
+      <button type="button" onclick="setTemplateFilter('Assurance')" id="filter-btn-Assurance" class="tpl-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition">02 • Assurance</button>
+      <button type="button" onclick="setTemplateFilter('Médico-administratif')" id="filter-btn-Médico-administratif" class="tpl-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition">03 • Médico-administratif</button>
+      <button type="button" onclick="setTemplateFilter('Tutelle')" id="filter-btn-Tutelle" class="tpl-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition">04 • Tutelles & Curatelles</button>
     </div>
 
     <div id="template-items-container" class="space-y-5"></div>
@@ -392,7 +393,7 @@
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-lg font-bold text-slate-900">Accès Base Partagée Cloud</h3>
-        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+        <button type="button" onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
       </div>
 
       <div id="logged-in-panel" class="hidden space-y-4">
@@ -401,8 +402,8 @@
           <p id="user-email-display" class="text-xs mt-1"></p>
         </div>
         <div class="flex justify-between items-center">
-          <button onclick="logoutFirebase()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-xs font-semibold">Se déconnecter</button>
-          <button onclick="closeAuthModal()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-xs font-semibold">Fermer</button>
+          <button type="button" onclick="logoutFirebase()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-xs font-semibold">Se déconnecter</button>
+          <button type="button" onclick="closeAuthModal()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-xs font-semibold">Fermer</button>
         </div>
       </div>
 
@@ -471,8 +472,8 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const LOCAL_FALLBACK_KEY = 'chronomed_expert_local_cache_v8';
-    const LOCAL_TEMPLATES_KEY = 'chronomed_expert_template_items_v8';
+    const LOCAL_FALLBACK_KEY = 'chronomed_expert_local_cache_v10';
+    const LOCAL_TEMPLATES_KEY = 'chronomed_expert_template_items_v10';
 
     const DEFAULT_TEMPLATE_ITEMS = [
       {
@@ -527,8 +528,8 @@
     window.addEventListener('dragover', (e) => e.preventDefault());
     window.addEventListener('drop', (e) => e.preventDefault());
 
-    function initMissionDragAndDrop() {
-      const dropZone = document.getElementById('mission-drop-zone');
+    function initDropZone(zoneId, zoneName) {
+      const dropZone = document.getElementById(zoneId);
       if (!dropZone) return;
 
       dropZone.addEventListener('dragover', (e) => {
@@ -547,12 +548,13 @@
         dropZone.classList.remove('drop-zone-active');
         const files = e.dataTransfer && e.dataTransfer.files;
         if (files && files.length > 0) {
-          await processDroppedFiles(Array.from(files), 'mission');
+          await processDroppedFiles(Array.from(files), zoneName);
         }
       });
     }
 
-    initMissionDragAndDrop();
+    initDropZone('mission-drop-zone', 'mission');
+    initDropZone('medical-drop-zone', 'medical');
 
     function showToast(message) {
       const toast = document.getElementById('toast');
@@ -632,7 +634,7 @@
 
       if (state.user) {
         try {
-          await setDoc(doc(db, 'shared_cases', '__default_templates_v8__'), {
+          await setDoc(doc(db, 'shared_cases', '__default_templates_v10__'), {
             isConfigDoc: true,
             templateItems: state.templateItems,
             updatedAtTimestamp: Date.now(),
@@ -675,7 +677,7 @@
           const remoteCases = [];
           snapshot.forEach((docSnap) => {
             const data = docSnap.data();
-            if (docSnap.id === '__default_templates_v8__' || data.isConfigDoc) {
+            if (docSnap.id.startsWith('__default_templates_') || data.isConfigDoc) {
               if (Array.isArray(data.templateItems) && data.templateItems.length > 0) {
                 state.templateItems = data.templateItems;
                 updateHomeTemplatesBadge();
@@ -796,7 +798,7 @@
         listEl.innerHTML = `
           <div class="py-8 text-center">
             <p class="text-sm text-slate-600 mb-4">Aucun dossier enregistré dans la catégorie <strong>${escapeHtml(type)}</strong> pour le moment.</p>
-            <button onclick="openNewCase('${escapeHtml(type)}')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-semibold transition">
+            <button type="button" onclick="openNewCase('${escapeHtml(type)}')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-semibold transition">
               + Créer le premier dossier (${escapeHtml(type)})
             </button>
           </div>
@@ -889,7 +891,7 @@
           <textarea rows="7" oninput="updateTemplateItem(${originalIndex}, 'content', this.value)" placeholder="Collez ou rédigez ici le contenu de votre trame ou document..." class="w-full rounded-xl border border-slate-300 p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none">${escapeHtml(item.content)}</textarea>
 
           <div class="mt-2 flex justify-end">
-            <button onclick="deleteTemplateItem(${originalIndex})" class="text-xs font-semibold text-red-600 hover:text-red-800 px-2.5 py-1 rounded hover:bg-red-50 transition">
+            <button type="button" onclick="deleteTemplateItem(${originalIndex})" class="text-xs font-semibold text-red-600 hover:text-red-800 px-2.5 py-1 rounded hover:bg-red-50 transition">
               Supprimer cette trame
             </button>
           </div>
@@ -1174,7 +1176,7 @@
       item[prop] = [...(item[prop] || []), ...names];
       renderFileChips(`${zone}-files`, item[prop], zone);
 
-      if (zone === 'mission') {
+      if (zone === 'mission' || zone === 'medical') {
         const statusEl = document.getElementById('pdf-extract-status');
         let extractedChunks = [];
 
@@ -1202,7 +1204,7 @@
               if (statusEl) {
                 statusEl.textContent = `⚠ Échec lecture/OCR sur « ${f.name} » : ${err.message || err}`;
               }
-              showToast(`Erreur OCR/PDF : ${err.message || 'voir message sous le fichier'}`);
+              showToast(`Erreur OCR/PDF : ${err.message || 'voir message'}`);
             }
           } else if (isText) {
             const txt = await f.text();
@@ -1212,19 +1214,25 @@
 
         if (extractedChunks.length > 0) {
           const joined = extractedChunks.join('\n\n');
-          const missionBox = document.getElementById('mission-text');
-          missionBox.value = missionBox.value ? (missionBox.value.trim() + '\n\n' + joined) : joined;
-          item.missionText = missionBox.value;
+          if (zone === 'mission') {
+            const missionBox = document.getElementById('mission-text');
+            missionBox.value = missionBox.value ? (missionBox.value.trim() + '\n\n' + joined) : joined;
+            item.missionText = missionBox.value;
 
-          if (statusEl) {
-            statusEl.textContent = `✓ Texte extrait dans la zone de mission (${extractedChunks.length} fichier(s))`;
-            statusEl.classList.remove('hidden');
+            if (item.type === 'Tutelle') {
+              await window.extractIdentityFromMission();
+            } else {
+              await window.extractQuestionsFromMission();
+            }
+          } else if (zone === 'medical') {
+            const medBox = document.getElementById('medical-raw-input');
+            medBox.value = medBox.value ? (medBox.value.trim() + '\n\n' + joined) : joined;
+            item.medicalRaw = medBox.value;
           }
 
-          if (item.type === 'Tutelle') {
-            await window.extractIdentityFromMission();
-          } else {
-            await window.extractQuestionsFromMission();
+          if (statusEl) {
+            statusEl.textContent = `✓ Texte extrait (${extractedChunks.length} fichier(s))`;
+            statusEl.classList.remove('hidden');
           }
         }
       }
@@ -1260,12 +1268,11 @@
       el.innerHTML = files.map((name, idx) => `
         <div class="flex items-center justify-between bg-slate-100 text-slate-800 px-3 py-1.5 rounded-lg text-xs">
           <span class="truncate font-medium">📎 ${escapeHtml(name)}</span>
-          <button onclick="removeFile('${zone}', ${idx})" class="text-slate-400 hover:text-red-600 ml-2 font-bold">&times;</button>
+          <button type="button" onclick="removeFile('${zone}', ${idx})" class="text-slate-400 hover:text-red-600 ml-2 font-bold">&times;</button>
         </div>
       `).join('');
     }
 
-    // EXTRACTION IDENTITÉ POUR TUTELLES
     window.extractIdentityFromMission = async function() {
       const item = getCurrentCase();
       if (!item) return;
@@ -1306,7 +1313,6 @@
       showToast('Identité insérée dans la trame');
     };
 
-    // EXTRACTION QUESTIONS POUR LES 3 AUTRES EXPERTISES
     function extractQuestionsFromText(rawText) {
       const clean = (rawText || '').replace(/\r\n/g, '\n').trim();
       if (!clean) return [];
