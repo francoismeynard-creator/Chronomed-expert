@@ -73,67 +73,83 @@
   <main id="view-home" class="flex-1 max-w-7xl w-full mx-auto px-4 py-8">
     <div class="mb-6">
       <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">Choisissez le type d'expertise ou vos trames</h1>
-      <p class="text-slate-600 mt-1">Créez un dossier dans l'un des 4 cadres d'expertise ou gérez vos trames et documents par défaut dans le 5e rectangle ci-dessous.</p>
+      <p class="text-slate-600 mt-1">Cliquez sur <strong>Ouvrir</strong> pour accéder aux dossiers existants d'un cadre d'expertise, ou sur <strong>+ Nouveau dossier</strong> pour en créer un.</p>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
-      <div onclick="openNewCase('Judiciaire')" class="group cursor-pointer bg-white rounded-2xl border-2 border-slate-200 hover:border-blue-600 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+      <div class="bg-white rounded-2xl border-2 border-slate-200 hover:border-blue-600 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between mb-3">
             <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">01 • Judiciaire</span>
-            <span class="text-slate-400 group-hover:text-blue-600 font-semibold text-sm transition">Ouvrir →</span>
+            <span id="count-badge-Judiciaire" class="text-xs font-semibold text-slate-500">0 dossier</span>
           </div>
-          <h2 class="text-xl font-bold text-slate-900 group-hover:text-blue-700 transition">Expertise Judiciaire</h2>
-          <p class="text-sm text-slate-600 mt-2">Tribunaux, Cours d'appel, CCI : lecture PDF automatique, extraction des questions, trames judiciaires et rapport Word.</p>
+          <h2 class="text-xl font-bold text-slate-900">Expertise Judiciaire</h2>
+          <p class="text-sm text-slate-600 mt-2">Tribunaux, Cours d'appel, CCI : lecture PDF (texte et scan OCR), extraction des questions, trames judiciaires et rapport Word.</p>
         </div>
-        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <span>Questions extraites + Trames Judiciaire</span>
-          <span class="font-medium text-blue-700">Nouveau dossier</span>
+        <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          <button onclick="openCasesByType('Judiciaire')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
+            Ouvrir les dossiers →
+          </button>
+          <button onclick="openNewCase('Judiciaire')" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+            + Nouveau dossier
+          </button>
         </div>
       </div>
 
-      <div onclick="openNewCase('Assurance')" class="group cursor-pointer bg-white rounded-2xl border-2 border-slate-200 hover:border-emerald-600 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+      <div class="bg-white rounded-2xl border-2 border-slate-200 hover:border-emerald-600 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between mb-3">
             <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">02 • Assurance</span>
-            <span class="text-slate-400 group-hover:text-emerald-600 font-semibold text-sm transition">Ouvrir →</span>
+            <span id="count-badge-Assurance" class="text-xs font-semibold text-slate-500">0 dossier</span>
           </div>
-          <h2 class="text-xl font-bold text-slate-900 group-hover:text-emerald-700 transition">Expertise d'Assurance</h2>
-          <p class="text-sm text-slate-600 mt-2">Expertises amiables contradictoires ou unilatérales : lecture PDF automatique, questions, chronologie médicale et postes de préjudice.</p>
+          <h2 class="text-xl font-bold text-slate-900">Expertise d'Assurance</h2>
+          <p class="text-sm text-slate-600 mt-2">Expertises amiables contradictoires ou unilatérales : lecture PDF, questions, chronologie médicale et postes de préjudice.</p>
         </div>
-        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <span>Questions extraites + Trames Assurance</span>
-          <span class="font-medium text-emerald-700">Nouveau dossier</span>
+        <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          <button onclick="openCasesByType('Assurance')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
+            Ouvrir les dossiers →
+          </button>
+          <button onclick="openNewCase('Assurance')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+            + Nouveau dossier
+          </button>
         </div>
       </div>
 
-      <div onclick="openNewCase('Médico-administratif')" class="group cursor-pointer bg-white rounded-2xl border-2 border-slate-200 hover:border-amber-600 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+      <div class="bg-white rounded-2xl border-2 border-slate-200 hover:border-amber-600 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between mb-3">
             <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">03 • Médico-administratif & Sociétés</span>
-            <span class="text-slate-400 group-hover:text-amber-600 font-semibold text-sm transition">Ouvrir →</span>
+            <span id="count-badge-Médico-administratif" class="text-xs font-semibold text-slate-500">0 dossier</span>
           </div>
-          <h2 class="text-xl font-bold text-slate-900 group-hover:text-amber-700 transition">Expertises Médico-Administratives & Sociétés</h2>
+          <h2 class="text-xl font-bold text-slate-900">Expertises Médico-Administratives & Sociétés</h2>
           <p class="text-sm text-slate-600 mt-2">Contrôles employeurs, arrêts de travail, aptitude au poste, comités médicaux et évaluations d'entreprises.</p>
         </div>
-        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <span>Questions extraites + Trames Médico-admin</span>
-          <span class="font-medium text-amber-700">Nouveau dossier</span>
+        <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          <button onclick="openCasesByType('Médico-administratif')" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
+            Ouvrir les dossiers →
+          </button>
+          <button onclick="openNewCase('Médico-administratif')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+            + Nouveau dossier
+          </button>
         </div>
       </div>
 
-      <div onclick="openNewCase('Tutelle')" class="group cursor-pointer bg-white rounded-2xl border-2 border-slate-200 hover:border-purple-600 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+      <div class="bg-white rounded-2xl border-2 border-slate-200 hover:border-purple-600 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between mb-3">
             <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800">04 • Tutelles & Curatelles</span>
-            <span class="text-slate-400 group-hover:text-purple-600 font-semibold text-sm transition">Ouvrir →</span>
+            <span id="count-badge-Tutelle" class="text-xs font-semibold text-slate-500">0 dossier</span>
           </div>
-          <h2 class="text-xl font-bold text-slate-900 group-hover:text-purple-700 transition">Tutelles & Mesures de Protection</h2>
+          <h2 class="text-xl font-bold text-slate-900">Tutelles & Mesures de Protection</h2>
           <p class="text-sm text-slate-600 mt-2">Charge votre trame par défaut. Déposer le PDF de mission extrait automatiquement l'identité de la personne à protéger.</p>
         </div>
-        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <span>Trame par défaut + Identité depuis PDF/mission</span>
-          <span class="font-medium text-purple-700">Nouveau dossier</span>
+        <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          <button onclick="openCasesByType('Tutelle')" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
+            Ouvrir les dossiers →
+          </button>
+          <button onclick="openNewCase('Tutelle')" class="bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+            + Nouveau dossier
+          </button>
         </div>
       </div>
     </div>
@@ -155,13 +171,31 @@
       </div>
     </div>
 
-    <!-- DOSSIERS PARTAGÉS EN COURS -->
+    <!-- TOUS LES DOSSIERS PARTAGÉS -->
     <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold text-slate-900">Dossiers de la base partagée</h3>
+        <h3 class="text-lg font-bold text-slate-900">Tous les dossiers de la base partagée</h3>
         <span id="cases-count" class="text-xs font-medium text-slate-500"></span>
       </div>
       <div id="cases-list" class="divide-y divide-slate-100"></div>
+    </section>
+  </main>
+
+  <!-- VUE 1B : LISTE DES DOSSIERS D'UN TYPE D'EXPERTISE -->
+  <main id="view-type-cases" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-8">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <span id="type-view-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">Judiciaire</span>
+        <h1 id="type-view-title" class="text-2xl sm:text-3xl font-bold text-slate-900">Dossiers d'expertise</h1>
+        <p class="text-slate-600 text-sm mt-1">Sélectionnez un dossier existant pour le reprendre ou créez-en un nouveau.</p>
+      </div>
+      <button id="type-view-new-btn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition">
+        + Nouveau dossier
+      </button>
+    </div>
+
+    <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+      <div id="type-cases-list" class="divide-y divide-slate-100"></div>
     </section>
   </main>
 
@@ -196,7 +230,7 @@
         <div id="mission-files" class="space-y-2 mb-3"></div>
         <p id="pdf-extract-status" class="text-xs text-blue-700 font-medium mb-2 hidden"></p>
 
-        <label id="mission-input-label" class="text-xs font-semibold text-slate-700 mb-1">Glissez un PDF sur ce rectangle, cliquez sur le bouton ci-dessus ou collez le texte de la mission</label>
+        <label id="mission-input-label" class="text-xs font-semibold text-slate-700 mb-1">Glissez un PDF (texte ou scan) sur ce rectangle, cliquez sur le bouton ci-dessus ou collez le texte de la mission</label>
         <textarea id="mission-text" rows="5" oninput="updateCurrentCaseField('missionText', this.value)" placeholder="Glissez un PDF ici ou cliquez sur « + Déposer PDF / fichier mission » pour extraire le texte automatiquement..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y"></textarea>
 
         <!-- MODE STANDARD -->
@@ -437,8 +471,8 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const LOCAL_FALLBACK_KEY = 'chronomed_expert_local_cache_v7';
-    const LOCAL_TEMPLATES_KEY = 'chronomed_expert_template_items_v7';
+    const LOCAL_FALLBACK_KEY = 'chronomed_expert_local_cache_v8';
+    const LOCAL_TEMPLATES_KEY = 'chronomed_expert_template_items_v8';
 
     const DEFAULT_TEMPLATE_ITEMS = [
       {
@@ -481,6 +515,7 @@
     let state = {
       cases: [],
       currentCaseId: null,
+      activeTypeFilter: null,
       user: null,
       unsubscribeCases: null,
       templateItems: JSON.parse(JSON.stringify(DEFAULT_TEMPLATE_ITEMS)),
@@ -597,7 +632,7 @@
 
       if (state.user) {
         try {
-          await setDoc(doc(db, 'shared_cases', '__default_templates_v7__'), {
+          await setDoc(doc(db, 'shared_cases', '__default_templates_v8__'), {
             isConfigDoc: true,
             templateItems: state.templateItems,
             updatedAtTimestamp: Date.now(),
@@ -640,7 +675,7 @@
           const remoteCases = [];
           snapshot.forEach((docSnap) => {
             const data = docSnap.data();
-            if (docSnap.id === '__default_templates_v7__' || data.isConfigDoc) {
+            if (docSnap.id === '__default_templates_v8__' || data.isConfigDoc) {
               if (Array.isArray(data.templateItems) && data.templateItems.length > 0) {
                 state.templateItems = data.templateItems;
                 updateHomeTemplatesBadge();
@@ -657,6 +692,9 @@
           state.cases = remoteCases;
           saveLocalCache();
           renderHome();
+          if (state.activeTypeFilter && !document.getElementById('view-type-cases').classList.contains('hidden')) {
+            renderTypeCases(state.activeTypeFilter);
+          }
           if (state.currentCaseId) {
             refreshOpenCaseFromState();
           }
@@ -714,16 +752,68 @@
       document.getElementById('auth-modal').classList.add('hidden');
     };
 
-    window.goHome = function() {
-      state.currentCaseId = null;
+    function hideAllMainViews() {
+      document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('view-type-cases').classList.add('hidden');
       document.getElementById('view-workspace').classList.add('hidden');
       document.getElementById('view-templates').classList.add('hidden');
+    }
+
+    window.goHome = function() {
+      state.currentCaseId = null;
+      state.activeTypeFilter = null;
+      hideAllMainViews();
       document.getElementById('view-home').classList.remove('hidden');
       document.getElementById('btn-home').classList.add('hidden');
       document.getElementById('header-subtitle').textContent = 'Base partagée synchronisée en temps réel';
       updateHomeTemplatesBadge();
       renderHome();
     };
+
+    window.openCasesByType = function(type) {
+      state.currentCaseId = null;
+      state.activeTypeFilter = type;
+      hideAllMainViews();
+      document.getElementById('view-type-cases').classList.remove('hidden');
+      document.getElementById('btn-home').classList.remove('hidden');
+      document.getElementById('btn-home').classList.add('inline-flex');
+
+      document.getElementById('type-view-badge').textContent = type;
+      document.getElementById('type-view-title').textContent = `Dossiers — ${type}`;
+      document.getElementById('header-subtitle').textContent = `Liste des dossiers : ${type}`;
+
+      const newBtn = document.getElementById('type-view-new-btn');
+      newBtn.onclick = () => window.openNewCase(type);
+
+      renderTypeCases(type);
+    };
+
+    function renderTypeCases(type) {
+      const listEl = document.getElementById('type-cases-list');
+      const matching = state.cases.filter(c => c.type === type);
+
+      if (matching.length === 0) {
+        listEl.innerHTML = `
+          <div class="py-8 text-center">
+            <p class="text-sm text-slate-600 mb-4">Aucun dossier enregistré dans la catégorie <strong>${escapeHtml(type)}</strong> pour le moment.</p>
+            <button onclick="openNewCase('${escapeHtml(type)}')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-semibold transition">
+              + Créer le premier dossier (${escapeHtml(type)})
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = matching.map(c => `
+        <div onclick="openExistingCase('${c.id}')" class="py-4 flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50 px-3 rounded-xl transition">
+          <div>
+            <div class="font-bold text-slate-900 text-base">${escapeHtml(c.title || 'Dossier sans titre')}</div>
+            <p class="text-xs text-slate-500 mt-1">Mis à jour : ${escapeHtml(c.updatedAt || '')} ${c.lastEditedBy ? '• par ' + escapeHtml(c.lastEditedBy) : ''}</p>
+          </div>
+          <span class="bg-slate-100 text-slate-800 px-3.5 py-1.5 rounded-lg text-xs font-semibold">Ouvrir le dossier →</span>
+        </div>
+      `).join('');
+    }
 
     function updateHomeTemplatesBadge() {
       const badge = document.getElementById('templates-badge-count');
@@ -734,8 +824,8 @@
 
     window.openTemplatesLibrary = function() {
       state.currentCaseId = null;
-      document.getElementById('view-home').classList.add('hidden');
-      document.getElementById('view-workspace').classList.add('hidden');
+      state.activeTypeFilter = null;
+      hideAllMainViews();
       document.getElementById('view-templates').classList.remove('hidden');
       document.getElementById('btn-home').classList.remove('hidden');
       document.getElementById('btn-home').classList.add('inline-flex');
@@ -866,12 +956,21 @@
     };
 
     function renderHome() {
+      const types = ['Judiciaire', 'Assurance', 'Médico-administratif', 'Tutelle'];
+      types.forEach(t => {
+        const badge = document.getElementById(`count-badge-${t}`);
+        if (badge) {
+          const n = state.cases.filter(c => c.type === t).length;
+          badge.textContent = `${n} dossier${n > 1 ? 's' : ''}`;
+        }
+      });
+
       const listEl = document.getElementById('cases-list');
       const countEl = document.getElementById('cases-count');
       countEl.textContent = `${state.cases.length} dossier(s)`;
 
       if (state.cases.length === 0) {
-        listEl.innerHTML = `<p class="text-sm text-slate-500 py-4">Aucun dossier dans la base partagée pour le moment. Cliquez sur l'un des 4 cadres ci-dessus pour démarrer.</p>`;
+        listEl.innerHTML = `<p class="text-sm text-slate-500 py-4">Aucun dossier dans la base partagée pour le moment. Cliquez sur « + Nouveau dossier » dans l'un des 4 cadres ci-dessus pour démarrer.</p>`;
         return;
       }
 
@@ -921,8 +1020,7 @@
       if (!item) return;
       state.currentCaseId = item.id;
 
-      document.getElementById('view-home').classList.add('hidden');
-      document.getElementById('view-templates').classList.add('hidden');
+      hideAllMainViews();
       document.getElementById('view-workspace').classList.remove('hidden');
       document.getElementById('btn-home').classList.remove('hidden');
       document.getElementById('btn-home').classList.add('inline-flex');
@@ -942,8 +1040,8 @@
         ? "La Mission (Identité de la personne à protéger)"
         : "La Mission (Questions posées)";
       document.getElementById('mission-input-label').textContent = isTutelle
-        ? "Glissez un PDF sur ce rectangle, cliquez sur le bouton ci-dessus ou collez la demande (l'identité sera extraite automatiquement)"
-        : "Glissez un PDF sur ce rectangle, cliquez sur le bouton ci-dessus ou collez le texte de la mission (seules les questions extraites seront insérées)";
+        ? "Glissez un PDF (texte ou scan) sur ce rectangle, cliquez sur le bouton ci-dessus ou collez la demande"
+        : "Glissez un PDF (texte ou scan) sur ce rectangle, cliquez sur le bouton ci-dessus ou collez le texte de la mission";
 
       document.getElementById('mission-questions-mode').classList.toggle('hidden', isTutelle);
       document.getElementById('mission-tutelle-mode').classList.toggle('hidden', !isTutelle);
@@ -993,6 +1091,7 @@
     window.deleteCurrentCase = async function() {
       const item = getCurrentCase();
       if (!item) return;
+      const prevType = item.type;
       state.cases = state.cases.filter(c => c.id !== item.id);
       saveLocalCache();
       if (state.user) {
@@ -1001,13 +1100,15 @@
         } catch (e) {}
       }
       showToast('Dossier supprimé');
-      window.goHome();
+      window.openCasesByType(prevType);
     };
 
     async function runOcrOnPdfPage(page, statusEl, pageNum, totalPages) {
-      if (!window.Tesseract) return '';
+      if (!window.Tesseract) {
+        throw new Error('Bibliothèque OCR Tesseract non chargée');
+      }
       if (statusEl) {
-        statusEl.textContent = `PDF scanné détecté — OCR en cours (page ${pageNum}/${totalPages})...`;
+        statusEl.textContent = `PDF scanné — OCR français en cours (page ${pageNum}/${totalPages})...`;
       }
       const viewport = page.getViewport({ scale: 1.8 });
       const canvas = document.createElement('canvas');
@@ -1015,13 +1116,22 @@
       canvas.width = viewport.width;
       canvas.height = viewport.height;
       await page.render({ canvasContext: ctx, viewport }).promise;
-      const result = await window.Tesseract.recognize(canvas, 'fra');
+      const imageDataUrl = canvas.toDataURL('image/png');
+
+      const result = await window.Tesseract.recognize(imageDataUrl, 'fra', {
+        logger: (m) => {
+          if (statusEl && m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+            const pct = Math.round(m.progress * 100);
+            statusEl.textContent = `OCR page ${pageNum}/${totalPages} : ${pct}%`;
+          }
+        }
+      });
       return (result && result.data && result.data.text) ? result.data.text.trim() : '';
     }
 
     async function extractTextFromPdfFile(file, statusEl) {
       if (!window.pdfjsLib) {
-        throw new Error('Lecteur PDF non chargé');
+        throw new Error('Lecteur PDF.js non chargé');
       }
       const arrayBuffer = await file.arrayBuffer();
       const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
@@ -1045,7 +1155,7 @@
           lastY = y;
         }
 
-        if (!pageText.trim() && window.Tesseract) {
+        if (!pageText.trim()) {
           pageText = await runOcrOnPdfPage(page, statusEl, pageNum, pdf.numPages);
         }
 
@@ -1083,16 +1193,16 @@
                 extractedChunks.push(txt.trim());
               } else {
                 if (statusEl) {
-                  statusEl.textContent = `⚠ Aucun texte extrait dans « ${f.name} » (fichier protégé ou illisible).`;
+                  statusEl.textContent = `⚠ Aucun texte détecté dans « ${f.name} » (scan vide ou protégé).`;
                 }
                 showToast(`Aucun texte extrait dans « ${f.name} »`);
               }
             } catch (err) {
-              console.error(err);
+              console.error('Erreur PDF/OCR:', err);
               if (statusEl) {
-                statusEl.textContent = `⚠ Erreur de lecture du PDF « ${f.name} » : ${err.message || 'fichier invalide'}`;
+                statusEl.textContent = `⚠ Échec lecture/OCR sur « ${f.name} » : ${err.message || err}`;
               }
-              showToast(`Erreur lecture PDF « ${f.name} »`);
+              showToast(`Erreur OCR/PDF : ${err.message || 'voir message sous le fichier'}`);
             }
           } else if (isText) {
             const txt = await f.text();
