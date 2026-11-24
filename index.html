@@ -24,7 +24,7 @@
       <div class="flex items-center gap-3">
         <button id="btn-home" onclick="goHome()" class="hidden items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-sm font-medium border border-slate-700 transition">
           <span>←</span>
-          <span>Accueil (4 expertises)</span>
+          <span>Accueil</span>
         </button>
         <div>
           <div class="flex items-center gap-2">
@@ -55,7 +55,7 @@
   <div id="auth-banner" class="bg-blue-50 border-b border-blue-200 px-4 py-3">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <p class="text-sm text-blue-900">
-        <strong>Synchronisation Cloud :</strong> Connectez-vous avec votre e-mail et mot de passe pour accéder à la base partagée sur tous vos appareils (Mac, Windows, mobile).
+        <strong>Synchronisation Cloud :</strong> Connectez-vous avec votre e-mail et mot de passe pour synchroniser vos dossiers et vos trames par défaut sur tous vos appareils.
       </p>
       <button onclick="openAuthModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg text-xs font-semibold transition">
         Connexion / Créer un compte
@@ -63,14 +63,14 @@
     </div>
   </div>
 
-  <!-- VUE 1 : ÉCRAN D'ACCUEIL (4 TYPES D'EXPERTISE) -->
+  <!-- VUE 1 : ÉCRAN D'ACCUEIL (4 TYPES D'EXPERTISE + 5E RECTANGLE DOCUMENTS & TRAMES PAR DÉFAUT) -->
   <main id="view-home" class="flex-1 max-w-7xl w-full mx-auto px-4 py-8">
-    <div class="mb-8">
-      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">Choisissez le type d'expertise</h1>
-      <p class="text-slate-600 mt-1">Cliquez sur l'un des 4 cadres pour créer un dossier partagé structuré en 4 rectangles (Mission, Administratif, Médical Option A, Corps Word).</p>
+    <div class="mb-6">
+      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">Choisissez le type d'expertise ou vos trames</h1>
+      <p class="text-slate-600 mt-1">Créez un dossier dans l'un des 4 cadres d'expertise ou gérez vos trames et documents par défaut dans le 5e rectangle ci-dessous.</p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-10">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
       <!-- 1. JUDICIAIRE -->
       <div onclick="openNewCase('Judiciaire')" class="group cursor-pointer bg-white rounded-2xl border-2 border-slate-200 hover:border-blue-600 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
         <div>
@@ -79,10 +79,10 @@
             <span class="text-slate-400 group-hover:text-blue-600 font-semibold text-sm transition">Ouvrir →</span>
           </div>
           <h2 class="text-xl font-bold text-slate-900 group-hover:text-blue-700 transition">Expertise Judiciaire</h2>
-          <p class="text-sm text-slate-600 mt-2">Tribunaux, Cours d'appel, CCI : respect du contradictoire, chefs de mission, bordereau de pièces et nomenclature Dintilhac.</p>
+          <p class="text-sm text-slate-600 mt-2">Tribunaux, Cours d'appel, CCI : extraction des questions de la mission, trame judiciaire, trame d'examen clinique et rapport Word.</p>
         </div>
         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <span>4 rectangles : Mission • Admin • Médical • Corps</span>
+          <span>Questions extraites + Trames Judiciaire</span>
           <span class="font-medium text-blue-700">Nouveau dossier</span>
         </div>
       </div>
@@ -95,10 +95,10 @@
             <span class="text-slate-400 group-hover:text-emerald-600 font-semibold text-sm transition">Ouvrir →</span>
           </div>
           <h2 class="text-xl font-bold text-slate-900 group-hover:text-emerald-700 transition">Expertise d'Assurance</h2>
-          <p class="text-sm text-slate-600 mt-2">Expertises amiables contradictoires ou unilatérales : chronologie médicale, imputabilité, consolidation et postes de préjudice.</p>
+          <p class="text-sm text-slate-600 mt-2">Expertises amiables contradictoires ou unilatérales : extraction des questions, chronologie médicale et postes de préjudice.</p>
         </div>
         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <span>4 rectangles : Mission • Admin • Médical • Corps</span>
+          <span>Questions extraites + Trames Assurance</span>
           <span class="font-medium text-emerald-700">Nouveau dossier</span>
         </div>
       </div>
@@ -114,7 +114,7 @@
           <p class="text-sm text-slate-600 mt-2">Contrôles employeurs, arrêts de travail, aptitude au poste, comités médicaux et évaluations d'entreprises.</p>
         </div>
         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <span>4 rectangles : Mission • Admin • Médical • Corps</span>
+          <span>Questions extraites + Trames Médico-admin</span>
           <span class="font-medium text-amber-700">Nouveau dossier</span>
         </div>
       </div>
@@ -123,16 +123,33 @@
       <div onclick="openNewCase('Tutelle')" class="group cursor-pointer bg-white rounded-2xl border-2 border-slate-200 hover:border-purple-600 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between mb-3">
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800">04 • Tutelles</span>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800">04 • Tutelles & Curatelles</span>
             <span class="text-slate-400 group-hover:text-purple-600 font-semibold text-sm transition">Ouvrir →</span>
           </div>
           <h2 class="text-xl font-bold text-slate-900 group-hover:text-purple-700 transition">Tutelles & Mesures de Protection</h2>
-          <p class="text-sm text-slate-600 mt-2">Certificats médicaux circonstanciés, sauvegarde, curatelle, tutelle : altération des facultés personnelles et retentissement.</p>
+          <p class="text-sm text-slate-600 mt-2">Charge votre trame par défaut (questions déjà incluses). La mission sert uniquement à récupérer l'identité de la personne.</p>
         </div>
         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <span>4 rectangles : Mission • Admin • Médical • Corps</span>
+          <span>Trame par défaut + Identité depuis mission</span>
           <span class="font-medium text-purple-700">Nouveau dossier</span>
         </div>
+      </div>
+    </div>
+
+    <!-- 5. RECTANGLE : DOCUMENTS & TRAMES PAR DÉFAUT -->
+    <div onclick="openTemplatesLibrary()" class="group cursor-pointer bg-slate-900 text-white rounded-2xl border-2 border-slate-800 hover:border-indigo-400 p-6 shadow-sm hover:shadow-md transition mb-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">05 • Bibliothèque & Modèles</span>
+          <span id="templates-badge-count" class="text-xs text-slate-400">Trames et documents synchronisés</span>
+        </div>
+        <h2 class="text-xl font-bold text-white group-hover:text-indigo-300 transition">Documents & Trames par défaut</h2>
+        <p class="text-sm text-slate-300 mt-1">Créez et classez vos trames (Judiciaire, Examen clinique judiciaire, Assurance, Médico-administratif, Tutelles) en choisissant pour chacune le type d'expertise associé.</p>
+      </div>
+      <div class="shrink-0">
+        <span class="inline-flex items-center gap-2 bg-indigo-600 group-hover:bg-indigo-500 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+          Gérer mes trames & documents →
+        </span>
       </div>
     </div>
 
@@ -163,12 +180,12 @@
     <!-- GRILLE DES 4 GRANDS RECTANGLES -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-      <!-- RECTANGLE 1 : LA MISSION -->
+      <!-- RECTANGLE 1 : LA MISSION (QUESTIONS POUR LES 3 PREMIERS, IDENTITÉ POUR TUTELLES) -->
       <section class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-sm flex flex-col">
         <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
           <div>
             <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Rectangle 1 / 4</span>
-            <h2 class="text-lg font-bold text-slate-900">La Mission</h2>
+            <h2 id="mission-rect-title" class="text-lg font-bold text-slate-900">La Mission (Questions posées)</h2>
           </div>
           <label class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">
             + Déposer fichier mission
@@ -178,12 +195,48 @@
 
         <div id="mission-files" class="space-y-2 mb-3"></div>
 
-        <label class="text-xs font-semibold text-slate-700 mb-1">Chefs de mission / Objet de la demande / Références</label>
-        <textarea id="mission-text" rows="5" oninput="updateCurrentCaseField('missionText', this.value)" placeholder="Saisissez ou collez ici les chefs de mission, la juridiction, l'assureur, la société ou l'objet de la mesure..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y"></textarea>
+        <label id="mission-input-label" class="text-xs font-semibold text-slate-700 mb-1">Collez ici le texte intégral de la mission (seules les questions extraites seront envoyées dans l'expertise)</label>
+        <textarea id="mission-text" rows="4" oninput="updateCurrentCaseField('missionText', this.value)" placeholder="Collez ici l'ordonnance, la mission d'assurance, la demande administrative ou de tutelle..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y"></textarea>
 
-        <button onclick="injectMissionIntoReport()" class="mt-3 self-start bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
-          Insérer la mission dans le corps du rapport →
-        </button>
+        <!-- MODE STANDARD (JUDICIAIRE / ASSURANCE / MÉDICO-ADMIN) : EXTRACTION DES QUESTIONS -->
+        <div id="mission-questions-mode" class="mt-3 flex flex-col">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="extractQuestionsFromMission()" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+              Récupérer les questions de la mission
+            </button>
+            <button onclick="injectQuestionsIntoReport()" class="bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+              Insérer uniquement les questions & réponses →
+            </button>
+          </div>
+
+          <div class="mt-4 bg-blue-50/50 border border-blue-200/80 rounded-xl p-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-blue-900">Questions récupérées dans la mission (modifiables avant insertion)</span>
+              <button onclick="addManualQuestion()" class="text-xs font-semibold text-blue-700 hover:text-blue-900">+ Ajouter une question</button>
+            </div>
+            <textarea id="mission-questions-list" rows="4" oninput="updateCurrentCaseField('missionQuestionsText', this.value)" placeholder="Les questions extraites apparaîtront ici (une question par ligne)..." class="w-full rounded-lg border border-blue-200 bg-white p-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none resize-y"></textarea>
+          </div>
+        </div>
+
+        <!-- MODE TUTELLE : EXTRACTION DE L'IDENTITÉ UNIQUEMENT -->
+        <div id="mission-tutelle-mode" class="hidden mt-3 flex flex-col">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="extractIdentityFromMission()" class="bg-purple-600 hover:bg-purple-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+              Récupérer l'identité de la personne
+            </button>
+            <button onclick="injectIdentityIntoReport()" class="bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+              Insérer l'identité dans la trame →
+            </button>
+          </div>
+
+          <div class="mt-4 bg-purple-50/60 border border-purple-200 rounded-xl p-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-purple-900">Identité extraite (personne à protéger)</span>
+              <span class="text-[11px] text-purple-700">Les questions sont déjà dans votre trame</span>
+            </div>
+            <textarea id="mission-identity-box" rows="4" oninput="updateCurrentCaseField('missionIdentityText', this.value)" placeholder="Nom, prénom, date et lieu de naissance, adresse, situation..." class="w-full rounded-lg border border-purple-200 bg-white p-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-purple-500 outline-none resize-y"></textarea>
+          </div>
+        </div>
       </section>
 
       <!-- RECTANGLE 2 : DOCUMENTS ADMINISTRATIFS -->
@@ -247,6 +300,9 @@
             <h2 class="text-lg font-bold text-slate-900">Corps de l'Expertise (Word)</h2>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
+            <select id="quick-snippet-select" onchange="insertQuickSnippet(this.value); this.value='';" class="border border-indigo-200 bg-indigo-50 text-indigo-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold max-w-[230px]">
+              <option value="">+ Insérer trame / doc...</option>
+            </select>
             <select id="word-font-select" onchange="updateWordFont()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium bg-white">
               <option value="word-preview-sans">Calibri (Word)</option>
               <option value="word-preview-serif">Times New Roman</option>
@@ -265,6 +321,37 @@
       </section>
 
     </div>
+  </main>
+
+  <!-- VUE 3 : BIBLIOTHÈQUE DES DOCUMENTS & TRAMES PAR DÉFAUT (CLASSEMENT PAR TYPE D'EXPERTISE) -->
+  <main id="view-templates" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-8">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">Documents & Trames par défaut</h1>
+        <p class="text-slate-600 text-sm mt-1">Créez autant de trames ou de documents que vous le souhaitez (rapport judiciaire, examen clinique judiciaire, assurance, tutelles...) et choisissez pour chacun son type d'expertise et son usage.</p>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="addTemplateItem()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+          + Ajouter une trame / document
+        </button>
+        <button onclick="saveAllTemplatesToCloud()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition">
+          Enregistrer & Synchroniser
+        </button>
+      </div>
+    </div>
+
+    <!-- FILTRE PAR TYPE D'EXPERTISE -->
+    <div class="bg-white rounded-xl border border-slate-200 p-3 mb-6 flex flex-wrap items-center gap-2 shadow-sm">
+      <span class="text-xs font-bold text-slate-600 px-2">Afficher :</span>
+      <button onclick="setTemplateFilter('ALL')" id="filter-btn-ALL" class="tpl-filter-btn bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">Tous</button>
+      <button onclick="setTemplateFilter('Judiciaire')" id="filter-btn-Judiciaire" class="tpl-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition">01 • Judiciaire</button>
+      <button onclick="setTemplateFilter('Assurance')" id="filter-btn-Assurance" class="tpl-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition">02 • Assurance</button>
+      <button onclick="setTemplateFilter('Médico-administratif')" id="filter-btn-Médico-administratif" class="tpl-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition">03 • Médico-administratif</button>
+      <button onclick="setTemplateFilter('Tutelle')" id="filter-btn-Tutelle" class="tpl-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition">04 • Tutelles & Curatelles</button>
+    </div>
+
+    <!-- LISTE DES TRAMES ET DOCUMENTS CONFIGURABLES -->
+    <div id="template-items-container" class="space-y-5"></div>
   </main>
 
   <!-- MODALE AUTHENTIFICATION FIREBASE -->
@@ -288,7 +375,7 @@
 
       <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
         <p class="text-xs text-slate-600">
-          Tous les comptes connectés accèdent et enrichissent la même base partagée (<code>shared_cases</code>).
+          Tous les comptes connectés accèdent et enrichissent la même base partagée (<code>shared_cases</code> & trames par défaut).
         </p>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Adresse e-mail</label>
@@ -346,20 +433,54 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const LOCAL_FALLBACK_KEY = 'chronomed_expert_local_cache_v2';
+    const LOCAL_FALLBACK_KEY = 'chronomed_expert_local_cache_v4';
+    const LOCAL_TEMPLATES_KEY = 'chronomed_expert_template_items_v4';
 
-    const DEFAULT_TEMPLATES = {
-      'Judiciaire': `RAPPORT D'EXPERTISE MÉDICALE JUDICIAIRE\n\nI. MISSION\n\nII. PIÈCES ADMINISTRATIVES ET CONVOCATIONS\n\nIII. RAPPEL CHRONOLOGIQUE DES PIÈCES MÉDICALES\n\nIV. ANAMNÈSE, DOLÉANCES ET EXAMEN CLINIQUE\n\nV. DISCUSSION MÉDICO-LÉGALE ET CONCLUSIONS\n`,
-      'Assurance': `RAPPORT D'EXPERTISE MÉDICALE (ASSURANCE)\n\nI. CADRE DE LA MISSION\n\nII. ÉLÉMENTS ADMINISTRATIFS\n\nIII. CHRONOLOGIE MÉDICALE\n\nIV. EXAMEN CLINIQUE ET ÉVALUATION DES POSTES DE PRÉJUDICE\n\nV. CONCLUSIONS\n`,
-      'Médico-administratif': `RAPPORT D'EXPERTISE MÉDICO-ADMINISTRATIVE / SOCIÉTÉ\n\nI. OBJET DE LA DEMANDE\n\nII. ÉLÉMENTS ADMINISTRATIFS ET PROFESSIONNELS\n\nIII. HISTORIQUE MÉDICAL CHRONOLOGIQUE\n\nIV. CONSTATATIONS ET APPRÉCIATION MÉDICO-ADMINISTRATIVE\n\nV. AVIS ET CONCLUSIONS\n`,
-      'Tutelle': `CERTIFICAT MÉDICAL CIRCONSTANCIÉ / RAPPORT D'ÉVALUATION (MESURE DE PROTECTION)\n\nI. OBJET DE LA DEMANDE\n\nII. ÉLÉMENTS ADMINISTRATIFS ET FAMILIAUX\n\nIII. ANTÉCÉDENTS ET CHRONOLOGIE MÉDICALE\n\nIV. ÉTAT CLINIQUE ET ALTÉRATION DES FACULTÉS PERSONNELLES\n\nV. CONCLUSIONS SUR LA MESURE ENVISAGEABLE\n`
-    };
+    const DEFAULT_TEMPLATE_ITEMS = [
+      {
+        id: 'tpl-default-judiciaire',
+        title: 'Trame principale — Expertise Judiciaire',
+        expertiseType: 'Judiciaire',
+        role: 'primary',
+        content: `RAPPORT D'EXPERTISE MÉDICALE JUDICIAIRE\n\nI. PIÈCES ADMINISTRATIVES ET CONVOCATIONS\n\nII. RAPPEL CHRONOLOGIQUE DES PIÈCES MÉDICALES\n\nIII. ANAMNÈSE, DOLÉANCES ET EXAMEN CLINIQUE\n\nIV. QUESTIONS DE LA MISSION ET RÉPONSES DE L'EXPERT\n\nV. CONCLUSIONS\n`
+      },
+      {
+        id: 'tpl-default-judiciaire-clinique',
+        title: 'Trame Examen Clinique — Expertise Judiciaire',
+        expertiseType: 'Judiciaire',
+        role: 'snippet',
+        content: `EXAMEN CLINIQUE\n- Poids / Taille / Latéralité :\n- État général et attitude spontanée :\n- Examen du rachis :\n- Examen des membres supérieurs :\n- Examen des membres inférieurs :\n- Examen neurologique et sensoriel :\n- Retentissement fonctionnel constaté :\n`
+      },
+      {
+        id: 'tpl-default-assurance',
+        title: 'Trame principale — Expertise d’Assurance',
+        expertiseType: 'Assurance',
+        role: 'primary',
+        content: `RAPPORT D'EXPERTISE MÉDICALE (ASSURANCE)\n\nI. ÉLÉMENTS ADMINISTRATIFS\n\nII. CHRONOLOGIE MÉDICALE\n\nIII. EXAMEN CLINIQUE\n\nIV. QUESTIONS DE LA MISSION ET RÉPONSES\n\nV. CONCLUSIONS\n`
+      },
+      {
+        id: 'tpl-default-medico',
+        title: 'Trame principale — Médico-administratif & Sociétés',
+        expertiseType: 'Médico-administratif',
+        role: 'primary',
+        content: `RAPPORT D'EXPERTISE MÉDICO-ADMINISTRATIVE / SOCIÉTÉ\n\nI. ÉLÉMENTS ADMINISTRATIFS ET PROFESSIONNELS\n\nII. HISTORIQUE MÉDICAL CHRONOLOGIQUE\n\nIII. QUESTIONS POSÉES ET AVIS MÉDICO-ADMINISTRATIF\n\nIV. CONCLUSIONS\n`
+      },
+      {
+        id: 'tpl-default-tutelle',
+        title: 'Trame par défaut — Tutelles & Curatelles',
+        expertiseType: 'Tutelle',
+        role: 'primary',
+        content: `CERTIFICAT MÉDICAL CIRCONSTANCIÉ (ARTICLE 431 DU CODE CIVIL)\n\nIDENTITÉ DE LA PERSONNE À PROTÉGER :\n\nI. CONDITIONS D'EXAMEN ET PIÈCES CONSULTÉES\n\nII. ANTÉCÉDENTS ET CHRONOLOGIE MÉDICALE\n\nIII. DESCRIPTION CLINIQUE ET ALTÉRATION DES FACULTÉS\n- Facultés mentales :\n- Facultés corporelles empêchant l'expression de la volonté :\n\nIV. CONSÉQUENCES SUR LA NÉCESSITÉ D'UNE ASSISTANCE OU D'UNE REPRÉSENTATION\n- Actes de la vie civile et gestion patrimoniale :\n- Protection de la personne :\n- Audition par le juge des tutelles (compatible / incompatible) :\n- Droit de vote :\n\nV. CONCLUSIONS\n`
+      }
+    ];
 
     let state = {
       cases: [],
       currentCaseId: null,
       user: null,
-      unsubscribeSnapshot: null
+      unsubscribeCases: null,
+      templateItems: JSON.parse(JSON.stringify(DEFAULT_TEMPLATE_ITEMS)),
+      templateFilter: 'ALL'
     };
 
     let saveDebounceTimer = null;
@@ -387,12 +508,20 @@
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.cases)) state.cases = parsed.cases;
         }
+        const rawTpl = localStorage.getItem(LOCAL_TEMPLATES_KEY);
+        if (rawTpl) {
+          const parsedTpl = JSON.parse(rawTpl);
+          if (Array.isArray(parsedTpl.templateItems) && parsedTpl.templateItems.length > 0) {
+            state.templateItems = parsedTpl.templateItems;
+          }
+        }
       } catch (e) {}
     }
 
     function saveLocalCache() {
       try {
         localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify({ cases: state.cases }));
+        localStorage.setItem(LOCAL_TEMPLATES_KEY, JSON.stringify({ templateItems: state.templateItems }));
       } catch (e) {}
     }
 
@@ -427,6 +556,29 @@
       }
     }
 
+    window.saveAllTemplatesToCloud = async function() {
+      saveLocalCache();
+      updateHomeTemplatesBadge();
+      refreshSnippetDropdown();
+
+      if (state.user) {
+        try {
+          await setDoc(doc(db, 'shared_cases', '__default_templates_v4__'), {
+            isConfigDoc: true,
+            templateItems: state.templateItems,
+            updatedAtTimestamp: Date.now(),
+            lastEditedBy: state.user.email || 'Utilisateur'
+          });
+          showToast('Trames et documents synchronisés sur le Cloud');
+        } catch (err) {
+          console.error(err);
+          showToast('Enregistré en local (erreur Cloud)');
+        }
+      } else {
+        showToast('Trames enregistrées en local (connectez-vous pour synchroniser)');
+      }
+    };
+
     onAuthStateChanged(auth, (user) => {
       state.user = user;
       const statusBtn = document.getElementById('cloud-status-btn');
@@ -436,9 +588,9 @@
       const loggedPanel = document.getElementById('logged-in-panel');
       const authForm = document.getElementById('auth-form');
 
-      if (state.unsubscribeSnapshot) {
-        state.unsubscribeSnapshot();
-        state.unsubscribeSnapshot = null;
+      if (state.unsubscribeCases) {
+        state.unsubscribeCases();
+        state.unsubscribeCases = null;
       }
 
       if (user) {
@@ -450,10 +602,22 @@
         authForm.classList.add('hidden');
         document.getElementById('user-email-display').textContent = `Compte actif : ${user.email}`;
 
-        state.unsubscribeSnapshot = onSnapshot(collection(db, 'shared_cases'), (snapshot) => {
+        state.unsubscribeCases = onSnapshot(collection(db, 'shared_cases'), (snapshot) => {
           const remoteCases = [];
           snapshot.forEach((docSnap) => {
-            remoteCases.push(docSnap.data());
+            const data = docSnap.data();
+            if (docSnap.id === '__default_templates_v4__' || data.isConfigDoc) {
+              if (Array.isArray(data.templateItems) && data.templateItems.length > 0) {
+                state.templateItems = data.templateItems;
+                updateHomeTemplatesBadge();
+                if (!document.getElementById('view-templates').classList.contains('hidden')) {
+                  renderTemplatesLibrary();
+                }
+                refreshSnippetDropdown();
+              }
+            } else {
+              remoteCases.push(data);
+            }
           });
           remoteCases.sort((a, b) => (b.updatedAtTimestamp || 0) - (a.updatedAtTimestamp || 0));
           state.cases = remoteCases;
@@ -474,6 +638,8 @@
         loggedPanel.classList.add('hidden');
         authForm.classList.remove('hidden');
         loadLocalCache();
+        updateHomeTemplatesBadge();
+        refreshSnippetDropdown();
         renderHome();
       }
     });
@@ -517,10 +683,153 @@
     window.goHome = function() {
       state.currentCaseId = null;
       document.getElementById('view-workspace').classList.add('hidden');
+      document.getElementById('view-templates').classList.add('hidden');
       document.getElementById('view-home').classList.remove('hidden');
       document.getElementById('btn-home').classList.add('hidden');
       document.getElementById('header-subtitle').textContent = 'Base partagée synchronisée en temps réel';
+      updateHomeTemplatesBadge();
       renderHome();
+    };
+
+    function updateHomeTemplatesBadge() {
+      const badge = document.getElementById('templates-badge-count');
+      if (badge) {
+        badge.textContent = `${state.templateItems.length} trame(s) et document(s) configuré(s)`;
+      }
+    }
+
+    window.openTemplatesLibrary = function() {
+      state.currentCaseId = null;
+      document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('view-workspace').classList.add('hidden');
+      document.getElementById('view-templates').classList.remove('hidden');
+      document.getElementById('btn-home').classList.remove('hidden');
+      document.getElementById('btn-home').classList.add('inline-flex');
+      document.getElementById('header-subtitle').textContent = 'Bibliothèque : Documents & Trames par défaut';
+      renderTemplatesLibrary();
+    };
+
+    window.setTemplateFilter = function(filterVal) {
+      state.templateFilter = filterVal;
+      document.querySelectorAll('.tpl-filter-btn').forEach(btn => {
+        btn.className = 'tpl-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition';
+      });
+      const activeBtn = document.getElementById(`filter-btn-${filterVal}`);
+      if (activeBtn) {
+        activeBtn.className = 'tpl-filter-btn bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition';
+      }
+      renderTemplatesLibrary();
+    };
+
+    function renderTemplatesLibrary() {
+      const container = document.getElementById('template-items-container');
+      if (!container) return;
+
+      const filtered = state.templateItems
+        .map((item, originalIndex) => ({ item, originalIndex }))
+        .filter(({ item }) => state.templateFilter === 'ALL' || item.expertiseType === state.templateFilter || item.expertiseType === 'ALL');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-500">Aucune trame dans cette catégorie. Cliquez sur « + Ajouter une trame / document » en haut à droite pour en créer une.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(({ item, originalIndex }) => `
+        <section class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-sm">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 mb-3 items-center">
+            <div class="md:col-span-5">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Nom de la trame / du document</label>
+              <input type="text" value="${escapeHtml(item.title)}" oninput="updateTemplateItem(${originalIndex}, 'title', this.value)" placeholder="Ex. : Examen clinique — Judiciaire" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-900" />
+            </div>
+
+            <div class="md:col-span-4">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Type d'expertise où il sera utilisé</label>
+              <select onchange="updateTemplateItem(${originalIndex}, 'expertiseType', this.value)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold bg-white text-slate-800">
+                <option value="Judiciaire" ${item.expertiseType === 'Judiciaire' ? 'selected' : ''}>01 • Expertise Judiciaire</option>
+                <option value="Assurance" ${item.expertiseType === 'Assurance' ? 'selected' : ''}>02 • Expertise d'Assurance</option>
+                <option value="Médico-administratif" ${item.expertiseType === 'Médico-administratif' ? 'selected' : ''}>03 • Médico-administratif & Sociétés</option>
+                <option value="Tutelle" ${item.expertiseType === 'Tutelle' ? 'selected' : ''}>04 • Tutelles & Curatelles</option>
+                <option value="ALL" ${item.expertiseType === 'ALL' ? 'selected' : ''}>Tous les types d'expertise</option>
+              </select>
+            </div>
+
+            <div class="md:col-span-3">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Mode d'utilisation</label>
+              <select onchange="updateTemplateItem(${originalIndex}, 'role', this.value)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold bg-white text-slate-800">
+                <option value="primary" ${item.role === 'primary' ? 'selected' : ''}>Trame principale (à l'ouverture)</option>
+                <option value="snippet" ${item.role === 'snippet' ? 'selected' : ''}>Bloc / Document insérable (ex. examen clinique)</option>
+              </select>
+            </div>
+          </div>
+
+          <textarea rows="7" oninput="updateTemplateItem(${originalIndex}, 'content', this.value)" placeholder="Collez ou rédigez ici le contenu de votre trame ou document..." class="w-full rounded-xl border border-slate-300 p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none">${escapeHtml(item.content)}</textarea>
+
+          <div class="mt-2 flex justify-end">
+            <button onclick="deleteTemplateItem(${originalIndex})" class="text-xs font-semibold text-red-600 hover:text-red-800 px-2.5 py-1 rounded hover:bg-red-50 transition">
+              Supprimer cette trame
+            </button>
+          </div>
+        </section>
+      `).join('');
+    }
+
+    window.addTemplateItem = function() {
+      const defaultType = state.templateFilter !== 'ALL' ? state.templateFilter : 'Judiciaire';
+      state.templateItems.unshift({
+        id: 'tpl-' + Date.now(),
+        title: 'Nouvelle trame / document',
+        expertiseType: defaultType,
+        role: 'snippet',
+        content: ''
+      });
+      renderTemplatesLibrary();
+      updateHomeTemplatesBadge();
+    };
+
+    window.updateTemplateItem = function(index, field, value) {
+      if (!state.templateItems[index]) return;
+      state.templateItems[index][field] = value;
+    };
+
+    window.deleteTemplateItem = function(index) {
+      state.templateItems.splice(index, 1);
+      renderTemplatesLibrary();
+      updateHomeTemplatesBadge();
+    };
+
+    function refreshSnippetDropdown() {
+      const sel = document.getElementById('quick-snippet-select');
+      const item = getCurrentCase();
+      if (!sel || !item) return;
+
+      const matching = state.templateItems
+        .map((t, idx) => ({ t, idx }))
+        .filter(({ t }) => t.expertiseType === item.type || t.expertiseType === 'ALL');
+
+      sel.innerHTML = `<option value="">+ Insérer trame / doc (${item.type})...</option>` +
+        matching.map(({ t, idx }) => {
+          const tag = t.role === 'primary' ? '[Trame]' : '[Bloc]';
+          return `<option value="${idx}">${tag} ${escapeHtml(t.title || 'Sans titre')}</option>`;
+        }).join('');
+    }
+
+    window.insertQuickSnippet = async function(idxStr) {
+      if (idxStr === '') return;
+      const tpl = state.templateItems[Number(idxStr)];
+      const item = getCurrentCase();
+      if (!tpl || !item) return;
+      const textarea = document.getElementById('report-body');
+
+      // Si on insère une trame d'examen clinique et qu'une rubrique EXAMEN CLINIQUE existe déjà vide, on l'insère dedans
+      if (/examen\s+clinique/i.test(tpl.title) && /(III\.\s*[^\n]*EXAMEN CLINIQUE[^\n]*\n)/i.test(textarea.value)) {
+        textarea.value = textarea.value.replace(/(III\.\s*[^\n]*EXAMEN CLINIQUE[^\n]*\n)/i, `$1\n${tpl.content}\n`);
+      } else {
+        textarea.value += `\n\n${tpl.content}\n`;
+      }
+
+      item.reportBody = textarea.value;
+      await persistCaseToCloud(item);
+      showToast(`« ${tpl.title} » inséré dans l'expertise`);
     };
 
     function renderHome() {
@@ -548,6 +857,11 @@
     }
 
     window.openNewCase = async function(type) {
+      // Recherche la trame principale associée à ce type d'expertise
+      const primaryTpl = state.templateItems.find(t => t.expertiseType === type && t.role === 'primary')
+        || state.templateItems.find(t => t.expertiseType === type);
+      const defaultBody = primaryTpl ? primaryTpl.content : '';
+
       const newCase = {
         id: 'case-' + Date.now(),
         type,
@@ -556,12 +870,14 @@
         updatedAtTimestamp: Date.now(),
         missionFiles: [],
         missionText: '',
+        missionQuestionsText: '',
+        missionIdentityText: '',
         adminFiles: [],
         adminText: '',
         medicalFiles: [],
         medicalRaw: '',
         optionALines: [],
-        reportBody: DEFAULT_TEMPLATES[type] || DEFAULT_TEMPLATES['Judiciaire']
+        reportBody: defaultBody
       };
       state.cases.unshift(newCase);
       await persistCaseToCloud(newCase);
@@ -574,11 +890,13 @@
       state.currentCaseId = item.id;
 
       document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('view-templates').classList.add('hidden');
       document.getElementById('view-workspace').classList.remove('hidden');
       document.getElementById('btn-home').classList.remove('hidden');
       document.getElementById('btn-home').classList.add('inline-flex');
       document.getElementById('header-subtitle').textContent = `Cadre : ${item.type} — 4 espaces partagés`;
 
+      refreshSnippetDropdown();
       refreshOpenCaseFromState();
     };
 
@@ -587,11 +905,28 @@
       if (!item) return;
       document.getElementById('active-badge').textContent = item.type;
 
+      const isTutelle = item.type === 'Tutelle';
+      document.getElementById('mission-rect-title').textContent = isTutelle
+        ? "La Mission (Identité de la personne à protéger)"
+        : "La Mission (Questions posées)";
+      document.getElementById('mission-input-label').textContent = isTutelle
+        ? "Collez ici la demande / ordonnance (seule l'identité de la personne sera récupérée ; les questions sont déjà dans votre trame)"
+        : "Collez ici le texte intégral de la mission (seules les questions extraites seront envoyées dans l'expertise)";
+
+      document.getElementById('mission-questions-mode').classList.toggle('hidden', isTutelle);
+      document.getElementById('mission-tutelle-mode').classList.toggle('hidden', !isTutelle);
+
       if (document.activeElement !== document.getElementById('case-title-input')) {
         document.getElementById('case-title-input').value = item.title || '';
       }
       if (document.activeElement !== document.getElementById('mission-text')) {
         document.getElementById('mission-text').value = item.missionText || '';
+      }
+      if (document.activeElement !== document.getElementById('mission-questions-list')) {
+        document.getElementById('mission-questions-list').value = item.missionQuestionsText || '';
+      }
+      if (document.activeElement !== document.getElementById('mission-identity-box')) {
+        document.getElementById('mission-identity-box').value = item.missionIdentityText || '';
       }
       if (document.activeElement !== document.getElementById('admin-text')) {
         document.getElementById('admin-text').value = item.adminText || '';
@@ -675,6 +1010,145 @@
       `).join('');
     }
 
+    // EXTRACTION IDENTITÉ POUR TUTELLES
+    window.extractIdentityFromMission = async function() {
+      const item = getCurrentCase();
+      if (!item) return;
+      const text = (document.getElementById('mission-text').value || '').trim();
+      item.missionText = text;
+      if (!text) return showToast('Collez d’abord le texte de la demande');
+
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const identityLines = lines.filter(l =>
+        /\b(M\.|Mme|Monsieur|Madame|né\s+le|née\s+le|demeurant|domicilié|adresse|époux|épouse|tél|protection|majeur)\b/i.test(l)
+      );
+
+      const result = identityLines.length > 0 ? identityLines.join('\n') : lines.slice(0, 5).join('\n');
+      document.getElementById('mission-identity-box').value = result;
+      item.missionIdentityText = result;
+      await persistCaseToCloud(item);
+      showToast('Identité récupérée depuis la mission');
+    };
+
+    window.injectIdentityIntoReport = async function() {
+      const item = getCurrentCase();
+      if (!item) return;
+      let idText = (document.getElementById('mission-identity-box').value || '').trim();
+      if (!idText && (document.getElementById('mission-text').value || '').trim()) {
+        await window.extractIdentityFromMission();
+        idText = (document.getElementById('mission-identity-box').value || '').trim();
+      }
+      if (!idText) return showToast('Aucune identité à insérer');
+
+      const textarea = document.getElementById('report-body');
+      if (/IDENTITÉ DE LA PERSONNE À PROTÉGER\s*:?\n/i.test(textarea.value)) {
+        textarea.value = textarea.value.replace(/(IDENTITÉ DE LA PERSONNE À PROTÉGER\s*:?\n)/i, `$1${idText}\n`);
+      } else {
+        textarea.value = `IDENTITÉ DE LA PERSONNE À PROTÉGER :\n${idText}\n\n` + textarea.value;
+      }
+      item.reportBody = textarea.value;
+      await persistCaseToCloud(item);
+      showToast('Identité insérée dans la trame');
+    };
+
+    // EXTRACTION QUESTIONS POUR LES 3 AUTRES EXPERTISES
+    function extractQuestionsFromText(rawText) {
+      const clean = (rawText || '').replace(/\r\n/g, '\n').trim();
+      if (!clean) return [];
+
+      const chunks = [];
+      clean.split(/\n+/).forEach(line => {
+        const trimmed = line.trim();
+        if (!trimmed) return;
+        const qSplit = trimmed.split(/(?<=\?)\s+/);
+        qSplit.forEach(part => {
+          const p = part.trim();
+          if (p) chunks.push(p);
+        });
+      });
+
+      const questionRegex = /(\?|^(?:dire\s+si|préciser|preciser|indiquer|rechercher|évaluer|evaluer|fixer|déterminer|determiner|décrire|decrire|quel(?:le|s)?|comment|pourquoi|dans\s+quelle\s+mesure|est-ce\s+que|faut-il)\b)/i;
+
+      const found = chunks
+        .filter(c => questionRegex.test(c.replace(/^[-•*\d.)]+\s*/, '')))
+        .map(c => c.replace(/^[-•*\d.)]+\s*/, '').trim());
+
+      return found.length > 0 ? found : chunks.map(c => c.replace(/^[-•*\d.)]+\s*/, '').trim());
+    }
+
+    window.extractQuestionsFromMission = async function() {
+      const item = getCurrentCase();
+      if (!item) return;
+      const sourceText = document.getElementById('mission-text').value || '';
+      item.missionText = sourceText;
+      const extracted = extractQuestionsFromText(sourceText);
+
+      if (!extracted.length) {
+        return showToast('Collez d’abord le texte de la mission');
+      }
+
+      const formatted = extracted.map((q, idx) => `Question ${idx + 1} : ${q}`).join('\n');
+      document.getElementById('mission-questions-list').value = formatted;
+      item.missionQuestionsText = formatted;
+      await persistCaseToCloud(item);
+      showToast(`${extracted.length} question(s) récupérée(s) dans la mission`);
+    };
+
+    window.addManualQuestion = async function() {
+      const item = getCurrentCase();
+      if (!item) return;
+      const box = document.getElementById('mission-questions-list');
+      const currentLines = (box.value || '').split('\n').map(l => l.trim()).filter(Boolean);
+      const nextNum = currentLines.length + 1;
+      currentLines.push(`Question ${nextNum} : `);
+      box.value = currentLines.join('\n');
+      item.missionQuestionsText = box.value;
+      await persistCaseToCloud(item);
+      box.focus();
+    };
+
+    window.injectQuestionsIntoReport = async function() {
+      const item = getCurrentCase();
+      if (!item) return;
+      let qText = (document.getElementById('mission-questions-list').value || '').trim();
+
+      if (!qText && (document.getElementById('mission-text').value || '').trim()) {
+        await window.extractQuestionsFromMission();
+        qText = (document.getElementById('mission-questions-list').value || '').trim();
+      }
+
+      if (!qText) {
+        return showToast('Aucune question à insérer');
+      }
+
+      const qLines = qText.split('\n').map(l => l.trim()).filter(Boolean);
+      const qaBlock = qLines.map(q => `${q}\nRéponse : \n`).join('\n');
+
+      const textarea = document.getElementById('report-body');
+      const sectionHeadingRegex = /([IVX]+\.\s*[^\n]*(QUESTIONS|AVIS)[^\n]*\n)/i;
+      if (sectionHeadingRegex.test(textarea.value)) {
+        textarea.value = textarea.value.replace(sectionHeadingRegex, `$1\n${qaBlock}\n`);
+      } else {
+        textarea.value += `\n\nQUESTIONS DE LA MISSION ET RÉPONSES\n${qaBlock}\n`;
+      }
+
+      item.reportBody = textarea.value;
+      await persistCaseToCloud(item);
+      showToast('Questions et emplacements de réponse insérés');
+    };
+
+    window.injectAdminIntoReport = async function() {
+      const item = getCurrentCase();
+      if (!item) return;
+      const adminBlock = [item.adminText, ...(item.adminFiles || []).map(f => `• Pièce administrative : ${f}`)].filter(Boolean).join('\n');
+      if (!adminBlock) return showToast('Rien à insérer en Administratif');
+      const textarea = document.getElementById('report-body');
+      textarea.value = textarea.value.replace(/(I\.\s*[^\n]*(ADMINISTRATIFS|CONDITIONS)[^\n]*\n)/i, `$1\n${adminBlock}\n`);
+      item.reportBody = textarea.value;
+      await persistCaseToCloud(item);
+      showToast('Éléments administratifs insérés');
+    };
+
     function parseFrenchDateToTimestamp(dateStr) {
       const m = dateStr.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
       if (!m) return Number.MAX_SAFE_INTEGER;
@@ -726,30 +1200,6 @@
       }).join('');
     }
 
-    window.injectMissionIntoReport = async function() {
-      const item = getCurrentCase();
-      if (!item) return;
-      const missionBlock = [item.missionText, ...(item.missionFiles || []).map(f => `Document de mission : ${f}`)].filter(Boolean).join('\n');
-      if (!missionBlock) return showToast('Rien à insérer dans Mission');
-      const textarea = document.getElementById('report-body');
-      textarea.value = textarea.value.replace(/(I\.\s*MISSION[^\n]*\n)/i, `$1\n${missionBlock}\n`);
-      item.reportBody = textarea.value;
-      await persistCaseToCloud(item);
-      showToast('Mission insérée dans le rapport');
-    };
-
-    window.injectAdminIntoReport = async function() {
-      const item = getCurrentCase();
-      if (!item) return;
-      const adminBlock = [item.adminText, ...(item.adminFiles || []).map(f => `• Pièce administrative : ${f}`)].filter(Boolean).join('\n');
-      if (!adminBlock) return showToast('Rien à insérer en Administratif');
-      const textarea = document.getElementById('report-body');
-      textarea.value = textarea.value.replace(/(II\.\s*[^\n]*ADMINISTRATIFS[^\n]*\n)/i, `$1\n${adminBlock}\n`);
-      item.reportBody = textarea.value;
-      await persistCaseToCloud(item);
-      showToast('Éléments administratifs insérés');
-    };
-
     window.injectMedicalIntoReport = async function() {
       const item = getCurrentCase();
       if (!item) return;
@@ -759,8 +1209,8 @@
       const medBlock = (item.optionALines || []).join('\n');
       if (!medBlock) return showToast('Aucune pièce médicale à injecter');
       const textarea = document.getElementById('report-body');
-      if (/III\.\s*[^\n]*(CHRONOLOGIQUE|MÉDICALE)[^\n]*\n/i.test(textarea.value)) {
-        textarea.value = textarea.value.replace(/(III\.\s*[^\n]*(CHRONOLOGIQUE|MÉDICALE)[^\n]*\n)/i, `$1\n${medBlock}\n`);
+      if (/II\.\s*[^\n]*(CHRONOLOGIQUE|MÉDICALE|HISTORIQUE|ANTÉCÉDENTS)[^\n]*\n/i.test(textarea.value)) {
+        textarea.value = textarea.value.replace(/(II\.\s*[^\n]*(CHRONOLOGIQUE|MÉDICALE|HISTORIQUE|ANTÉCÉDENTS)[^\n]*\n)/i, `$1\n${medBlock}\n`);
       } else {
         textarea.value += `\n\nRAPPEL CHRONOLOGIQUE DES PIÈCES MÉDICALES\n${medBlock}\n`;
       }
@@ -825,7 +1275,10 @@
     };
 
     window.exportJsonBackup = function() {
-      const blob = new Blob([JSON.stringify({ cases: state.cases }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({
+        cases: state.cases,
+        templateItems: state.templateItems
+      }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -846,9 +1299,13 @@
             for (const c of data.cases) {
               await persistCaseToCloud(c);
             }
-            renderHome();
-            showToast('Dossiers importés dans la base');
           }
+          if (Array.isArray(data.templateItems)) {
+            state.templateItems = data.templateItems;
+            await window.saveAllTemplatesToCloud();
+          }
+          renderHome();
+          showToast('Dossiers et trames importés dans la base');
         } catch (e) {
           showToast('Erreur de lecture du fichier .json');
         }
