@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ChronoMed Expert — Espace Médecin Expert Cloud</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cg transform='translate(12, 8)'%3E%3Cpath d='M21 33C22 37 25 40 29 41' stroke='%2310b981' stroke-width='1.5' fill='none'/%3E%3Ccircle cx='32' cy='10' r='4' fill='none' stroke='%233b82f6' stroke-width='2'/%3E%3Cpath d='M23 9c0 -6 9 -6 9 -6s9 0 9 6' fill='none' stroke='%233b82f6' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M26 18v24' stroke='%233b82f6' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M38 18v24' stroke='%233b82f6' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M20 41c0 5 24 5 24 0' stroke='%233b82f6' stroke-width='4' stroke-linecap='round'/%3E%3Ctext x='22.5' y='37' font-family='Arial, sans-serif' font-size='12' font-weight='bold' fill='%23ffffff'%3EC%3C/text%3E%3Ctext x='33' y='37' font-family='Arial, sans-serif' font-size='12' font-weight='bold' fill='%23ffffff'%3EM%3C/text%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cg transform='translate(12, 8)'%3E%3Cpath d='M21 33C22 37 25 40 29 41' stroke='%2310b981' stroke-width='1.5' fill='none'/%3E%3Ccircle cx='32' cy='10' r='4' fill='none' stroke='%233b82f6' stroke-width='2'/%3E%3Cpath d='M23 9c0 -6 9 -6 9 -6s9 0 9 6' fill='none' stroke='%233b82f6' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M26 18v24' stroke='%233b82f6' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M38 18v24' stroke='%233b82f6' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M20 41c0 5 24 5 24 0' stroke='%233b82f6' stroke-width='4' stroke-linecap='round'/%3E%3Ctext x='22.5' y='37' font-family='Arial, sans-serif' font-size='12' font-weight='bold' fill='%23ffffff'%3EC%3C/text%3E%3Ctext x='33' y='37' font-family='Arial, sans-serif' font-size='12' font-weight='bold' fill='%23ffffff'%3EM%3C/text%3E%3C/g%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -24,32 +26,47 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- BARRE SUPÉRIEURE -->
-  <header class="bg-slate-900 text-white px-4 py-3 shadow-md sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <button id="btn-home" type="button" onclick="goHome()" class="hidden items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-sm font-medium border border-slate-700 transition">
+  <!-- BARRE SUPÉRIEURE COMPACTE -->
+  <header class="bg-slate-900 text-white px-4 py-2 shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <button id="btn-home" type="button" onclick="goHome()" class="hidden items-center gap-1 bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-700 transition">
           <span>←</span>
           <span>Accueil</span>
         </button>
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-lg tracking-tight text-white">ChronoMed Expert</span>
-            <span class="text-xs bg-blue-600/30 text-blue-200 border border-blue-500/40 px-2 py-0.5 rounded-full">Cloud Partagé</span>
+        <div class="flex items-center gap-2.5">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="w-8 h-8 shrink-0 rounded-lg border border-slate-700 shadow-sm" aria-label="Logo ChronoMed Expert">
+            <rect width="64" height="64" rx="14" fill="#0f172a" />
+            <g transform="translate(12, 8)">
+              <path d="M21 33C22 37 25 40 29 41" stroke="#10b981" stroke-width="1.5" fill="none" />
+              <circle cx="32" cy="10" r="4" fill="none" stroke="#3b82f6" stroke-width="2" />
+              <path d="M23 9c0 -6 9 -6 9 -6s9 0 9 6" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" />
+              <path d="M26 18v24" stroke="#3b82f6" stroke-width="4" stroke-linecap="round" />
+              <path d="M38 18v24" stroke="#3b82f6" stroke-width="4" stroke-linecap="round" />
+              <path d="M20 41c0 5 24 5 24 0" stroke="#3b82f6" stroke-width="4" stroke-linecap="round" />
+              <text x="22.5" y="37" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff">C</text>
+              <text x="33" y="37" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff">M</text>
+            </g>
+          </svg>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-base tracking-tight text-white">ChronoMed Expert</span>
+              <span class="text-[11px] bg-blue-600/30 text-blue-200 border border-blue-500/40 px-2 py-0.5 rounded-full">Cloud Partagé</span>
+            </div>
+            <p id="header-subtitle" class="text-[11px] text-slate-400 leading-tight">Base partagée synchronisée en temps réel</p>
           </div>
-          <p id="header-subtitle" class="text-xs text-slate-400">Base partagée synchronisée en temps réel</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap">
-        <button type="button" onclick="openAuthModal()" id="cloud-status-btn" class="flex items-center gap-2 bg-amber-950/80 hover:bg-amber-900 text-amber-200 border border-amber-700/60 px-3 py-1.5 rounded-lg text-xs font-medium transition">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button type="button" onclick="openAuthModal()" id="cloud-status-btn" class="flex items-center gap-1.5 bg-amber-950/80 hover:bg-amber-900 text-amber-200 border border-amber-700/60 px-2.5 py-1 rounded-lg text-xs font-medium transition">
           <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span id="cloud-status-text">Se connecter au Cloud</span>
         </button>
-        <button type="button" onclick="exportJsonBackup()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium transition">
+        <button type="button" onclick="exportJsonBackup()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 py-1 rounded-lg text-xs font-medium transition">
           Sauvegarder (.json)
         </button>
-        <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">
+        <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer">
           Restaurer (.json)
           <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden" />
         </label>
@@ -58,153 +75,150 @@
   </header>
 
   <!-- BANDEAU CONNEXION SI NON AUTHENTIFIÉ -->
-  <div id="auth-banner" class="bg-blue-50 border-b border-blue-200 px-4 py-3">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <p class="text-sm text-blue-900">
-        <strong>Synchronisation Cloud :</strong> Connectez-vous avec votre e-mail et mot de passe pour synchroniser vos dossiers et vos trames par défaut sur tous vos appareils.
+  <div id="auth-banner" class="bg-blue-50 border-b border-blue-200 px-4 py-1.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <p class="text-xs text-blue-900">
+        <strong>Synchronisation Cloud :</strong> Connectez-vous pour synchroniser vos dossiers et trames sur tous vos appareils.
       </p>
-      <button type="button" onclick="openAuthModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg text-xs font-semibold transition">
+      <button type="button" onclick="openAuthModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-lg text-xs font-semibold transition">
         Connexion / Créer un compte
       </button>
     </div>
   </div>
 
-  <!-- VUE 1 : ÉCRAN D'ACCUEIL -->
-  <main id="view-home" class="flex-1 max-w-7xl w-full mx-auto px-4 py-8">
-    <div class="mb-6">
-      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">Choisissez le type d'expertise ou vos trames</h1>
-      <p class="text-slate-600 mt-1">Cliquez sur <strong>Ouvrir les dossiers</strong> pour consulter les dossiers existants d'un cadre d'expertise, ou sur <strong>+ Nouveau dossier</strong> pour en créer un.</p>
+  <!-- VUE 1 : ÉCRAN D'ACCUEIL COMPACT -->
+  <main id="view-home" class="flex-1 max-w-7xl w-full mx-auto px-4 py-3.5 flex flex-col gap-3">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h1 class="text-xl font-bold text-slate-900">Espace d'expertise — Vue d'ensemble</h1>
+      <p class="text-xs text-slate-500">Cliquez sur <strong>Ouvrir</strong> ou <strong>+ Nouveau</strong> sur un cadre d'expertise.</p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
-      <div class="bg-white rounded-2xl border-2 border-slate-200 hover:border-blue-600 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+    <!-- 4 FENÊTRES D'EXPERTISE COMPACTES -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white rounded-xl border border-slate-200 hover:border-blue-600 p-3.5 shadow-sm transition flex flex-col justify-between">
         <div>
-          <div class="flex items-center justify-between mb-3">
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">01 • Judiciaire</span>
-            <span id="count-badge-Judiciaire" class="text-xs font-semibold text-slate-500">0 dossier</span>
+          <div class="flex items-center justify-between gap-1 mb-1.5">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800">01 • Judiciaire</span>
+            <span id="count-badge-Judiciaire" class="text-[11px] font-semibold text-slate-500">0 dossier</span>
           </div>
-          <h2 class="text-xl font-bold text-slate-900">Expertise Judiciaire</h2>
-          <p class="text-sm text-slate-600 mt-2">Tribunaux, Cours d'appel, CCI : lecture PDF (texte et scan OCR), extraction des questions, trames judiciaires et rapport Word.</p>
+          <h2 class="text-sm font-bold text-slate-900">Expertise Judiciaire</h2>
+          <p class="text-xs text-slate-600 mt-1 line-clamp-2">Tribunaux, Cours d'appel, CCI : PDF/OCR, questions, trames et rapport Word.</p>
         </div>
-        <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-          <button type="button" onclick="openCasesByType('Judiciaire')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
-            Ouvrir les dossiers →
+        <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between gap-1.5">
+          <button type="button" onclick="openCasesByType('Judiciaire')" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">
+            Ouvrir →
           </button>
-          <button type="button" onclick="openNewCase('Judiciaire')" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
-            + Nouveau dossier
+          <button type="button" onclick="openNewCase('Judiciaire')" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">
+            + Nouveau
           </button>
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl border-2 border-slate-200 hover:border-emerald-600 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+      <div class="bg-white rounded-xl border border-slate-200 hover:border-emerald-600 p-3.5 shadow-sm transition flex flex-col justify-between">
         <div>
-          <div class="flex items-center justify-between mb-3">
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">02 • Assurance</span>
-            <span id="count-badge-Assurance" class="text-xs font-semibold text-slate-500">0 dossier</span>
+          <div class="flex items-center justify-between gap-1 mb-1.5">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">02 • Assurance</span>
+            <span id="count-badge-Assurance" class="text-[11px] font-semibold text-slate-500">0 dossier</span>
           </div>
-          <h2 class="text-xl font-bold text-slate-900">Expertise d'Assurance</h2>
-          <p class="text-sm text-slate-600 mt-2">Expertises amiables contradictoires ou unilatérales : lecture PDF, questions, chronologie médicale et postes de préjudice.</p>
+          <h2 class="text-sm font-bold text-slate-900">Expertise d'Assurance</h2>
+          <p class="text-xs text-slate-600 mt-1 line-clamp-2">Expertises amiables : questions, chronologie médicale et postes de préjudice.</p>
         </div>
-        <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-          <button type="button" onclick="openCasesByType('Assurance')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
-            Ouvrir les dossiers →
+        <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between gap-1.5">
+          <button type="button" onclick="openCasesByType('Assurance')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">
+            Ouvrir →
           </button>
-          <button type="button" onclick="openNewCase('Assurance')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
-            + Nouveau dossier
+          <button type="button" onclick="openNewCase('Assurance')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">
+            + Nouveau
           </button>
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl border-2 border-slate-200 hover:border-amber-600 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+      <div class="bg-white rounded-xl border border-slate-200 hover:border-amber-600 p-3.5 shadow-sm transition flex flex-col justify-between">
         <div>
-          <div class="flex items-center justify-between mb-3">
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">03 • Médico-administratif & Sociétés</span>
-            <span id="count-badge-Médico-administratif" class="text-xs font-semibold text-slate-500">0 dossier</span>
+          <div class="flex items-center justify-between gap-1 mb-1.5">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">03 • Médico-admin</span>
+            <span id="count-badge-Médico-administratif" class="text-[11px] font-semibold text-slate-500">0 dossier</span>
           </div>
-          <h2 class="text-xl font-bold text-slate-900">Expertises Médico-Administratives & Sociétés</h2>
-          <p class="text-sm text-slate-600 mt-2">Contrôles employeurs, arrêts de travail, aptitude au poste, comités médicaux et évaluations d'entreprises.</p>
+          <h2 class="text-sm font-bold text-slate-900">Médico-Administratif & Sociétés</h2>
+          <p class="text-xs text-slate-600 mt-1 line-clamp-2">Contrôles employeurs, arrêts de travail, aptitude et évaluations d'entreprises.</p>
         </div>
-        <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-          <button type="button" onclick="openCasesByType('Médico-administratif')" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
-            Ouvrir les dossiers →
+        <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between gap-1.5">
+          <button type="button" onclick="openCasesByType('Médico-administratif')" class="bg-amber-600 hover:bg-amber-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">
+            Ouvrir →
           </button>
-          <button type="button" onclick="openNewCase('Médico-administratif')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
-            + Nouveau dossier
+          <button type="button" onclick="openNewCase('Médico-administratif')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">
+            + Nouveau
           </button>
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl border-2 border-slate-200 hover:border-purple-600 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+      <div class="bg-white rounded-xl border border-slate-200 hover:border-purple-600 p-3.5 shadow-sm transition flex flex-col justify-between">
         <div>
-          <div class="flex items-center justify-between mb-3">
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800">04 • Tutelles & Curatelles</span>
-            <span id="count-badge-Tutelle" class="text-xs font-semibold text-slate-500">0 dossier</span>
+          <div class="flex items-center justify-between gap-1 mb-1.5">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-100 text-purple-800">04 • Tutelles</span>
+            <span id="count-badge-Tutelle" class="text-[11px] font-semibold text-slate-500">0 dossier</span>
           </div>
-          <h2 class="text-xl font-bold text-slate-900">Tutelles & Mesures de Protection</h2>
-          <p class="text-sm text-slate-600 mt-2">Charge votre trame par défaut. Déposer le PDF de mission extrait automatiquement l'identité de la personne à protéger.</p>
+          <h2 class="text-sm font-bold text-slate-900">Tutelles & Protection</h2>
+          <p class="text-xs text-slate-600 mt-1 line-clamp-2">Trame par défaut et extraction automatique de l'identité de la personne à protéger.</p>
         </div>
-        <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-          <button type="button" onclick="openCasesByType('Tutelle')" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
-            Ouvrir les dossiers →
+        <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between gap-1.5">
+          <button type="button" onclick="openCasesByType('Tutelle')" class="bg-purple-600 hover:bg-purple-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">
+            Ouvrir →
           </button>
-          <button type="button" onclick="openNewCase('Tutelle')" class="bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
-            + Nouveau dossier
+          <button type="button" onclick="openNewCase('Tutelle')" class="bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">
+            + Nouveau
           </button>
         </div>
-      </div>
-    </div>
-
-    <!-- 5. RECTANGLE : DOCUMENTS & TRAMES PAR DÉFAUT -->
-    <div class="bg-slate-900 text-white rounded-2xl border-2 border-slate-800 hover:border-indigo-400 p-6 shadow-sm hover:shadow-md transition mb-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div>
-        <div class="flex items-center gap-2 mb-2">
-          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">05 • Bibliothèque & Modèles</span>
-          <span id="templates-badge-count" class="text-xs text-slate-400">Trames et documents synchronisés</span>
-        </div>
-        <h2 class="text-xl font-bold text-white">Documents & Trames par défaut</h2>
-        <p class="text-sm text-slate-300 mt-1">Créez et classez vos trames (Judiciaire, Examen clinique judiciaire, Assurance, Médico-administratif, Tutelles) en choisissant pour chacune le type d'expertise associé.</p>
-      </div>
-      <div class="shrink-0">
-        <button type="button" onclick="openTemplatesLibrary()" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition">
-          Gérer mes trames & documents →
-        </button>
       </div>
     </div>
 
-    <!-- TOUS LES DOSSIERS PARTAGÉS -->
-    <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold text-slate-900">Tous les dossiers de la base partagée</h3>
+    <!-- CARRÉ COMPACT : DOCUMENTS & TRAMES PAR DÉFAUT -->
+    <div class="bg-slate-900 text-white rounded-xl border border-slate-800 hover:border-indigo-400 px-4 py-3 shadow-sm transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">05 • Trames</span>
+        <h2 class="text-sm font-bold text-white">Documents & Trames par défaut</h2>
+        <span class="text-xs text-slate-300">— Modèles et blocs insérables par type d'expertise</span>
+        <span id="templates-badge-count" class="text-[11px] text-indigo-300 font-medium"></span>
+      </div>
+      <button type="button" onclick="openTemplatesLibrary()" class="shrink-0 inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
+        Gérer les trames →
+      </button>
+    </div>
+
+    <!-- RECTANGLE COMPACT : DOSSIERS DÉJÀ CRÉÉS -->
+    <section class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm flex-1 min-h-[140px] max-h-[240px] flex flex-col">
+      <div class="flex items-center justify-between pb-2 mb-1.5 border-b border-slate-100 shrink-0">
+        <h3 class="text-sm font-bold text-slate-900">Dossiers déjà créés</h3>
         <span id="cases-count" class="text-xs font-medium text-slate-500"></span>
       </div>
-      <div id="cases-list" class="divide-y divide-slate-100"></div>
+      <div id="cases-list" class="divide-y divide-slate-100 overflow-y-auto pr-1 flex-1"></div>
     </section>
   </main>
 
   <!-- VUE 1B : LISTE DES DOSSIERS D'UN TYPE D'EXPERTISE -->
-  <main id="view-type-cases" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-8">
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <main id="view-type-cases" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
       <div>
-        <span id="type-view-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">Judiciaire</span>
-        <h1 id="type-view-title" class="text-2xl sm:text-3xl font-bold text-slate-900">Dossiers d'expertise</h1>
-        <p class="text-slate-600 text-sm mt-1">Sélectionnez un dossier existant pour le reprendre ou créez-en un nouveau.</p>
+        <span id="type-view-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-1.5">Judiciaire</span>
+        <h1 id="type-view-title" class="text-2xl font-bold text-slate-900">Dossiers d'expertise</h1>
+        <p class="text-slate-600 text-xs mt-0.5">Sélectionnez un dossier existant pour le reprendre ou créez-en un nouveau.</p>
       </div>
-      <button id="type-view-new-btn" type="button" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition">
+      <button id="type-view-new-btn" type="button" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition">
         + Nouveau dossier
       </button>
     </div>
 
-    <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
       <div id="type-cases-list" class="divide-y divide-slate-100"></div>
     </section>
   </main>
 
   <!-- VUE 2 : ESPACE DE TRAVAIL EN 4 RECTANGLES -->
-  <main id="view-workspace" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6">
-    <div class="bg-white rounded-xl border border-slate-200 p-4 mb-6 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+  <main id="view-workspace" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-5">
+    <div class="bg-white rounded-xl border border-slate-200 p-3.5 mb-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
       <div class="flex items-center gap-3 flex-1 min-w-[260px]">
         <span id="active-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">Judiciaire</span>
-        <input id="case-title-input" type="text" oninput="updateCurrentCaseField('title', this.value)" placeholder="Intitulé du dossier (ex. : M. X c/ Assureur)" class="text-lg font-bold text-slate-900 bg-transparent border-b border-transparent focus:border-blue-500 focus:outline-none w-full" />
+        <input id="case-title-input" type="text" oninput="updateCurrentCaseField('title', this.value)" placeholder="Intitulé du dossier (ex. : M. X c/ Assureur)" class="text-base font-bold text-slate-900 bg-transparent border-b border-transparent focus:border-blue-500 focus:outline-none w-full" />
       </div>
       <div class="flex items-center gap-2 text-xs text-slate-500">
         <span id="save-indicator" class="text-emerald-600 font-medium">✓ Synchronisé</span>
@@ -214,14 +228,14 @@
 
     <p id="pdf-extract-status" class="text-xs text-blue-700 font-medium mb-4 hidden bg-blue-50 border border-blue-200 rounded-xl px-4 py-2"></p>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
       <!-- RECTANGLE 1 : LA MISSION -->
       <section id="mission-drop-zone" class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-sm flex flex-col transition">
         <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
           <div>
             <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Rectangle 1 / 4</span>
-            <h2 id="mission-rect-title" class="text-lg font-bold text-slate-900">La Mission (Questions posées)</h2>
+            <h2 id="mission-rect-title" class="text-base font-bold text-slate-900">La Mission (Questions posées)</h2>
           </div>
           <label class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">
             + Déposer PDF / fichier mission
@@ -280,7 +294,7 @@
         <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
           <div>
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Rectangle 2 / 4</span>
-            <h2 class="text-lg font-bold text-slate-900">Documents Administratifs</h2>
+            <h2 class="text-base font-bold text-slate-900">Documents Administratifs</h2>
           </div>
           <label class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">
             + Déposer pièces admin
@@ -303,7 +317,7 @@
         <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
           <div>
             <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Rectangle 3 / 4</span>
-            <h2 class="text-lg font-bold text-slate-900">Documents Médicaux (Option A)</h2>
+            <h2 class="text-base font-bold text-slate-900">Documents Médicaux (Option A)</h2>
           </div>
           <label class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">
             + Déposer pièces médicales
@@ -333,7 +347,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
           <div>
             <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Rectangle 4 / 4</span>
-            <h2 class="text-lg font-bold text-slate-900">Corps de l'Expertise (Word)</h2>
+            <h2 class="text-base font-bold text-slate-900">Corps de l'Expertise (Word)</h2>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <select id="quick-snippet-select" onchange="insertQuickSnippet(this.value); this.value='';" class="border border-indigo-200 bg-indigo-50 text-indigo-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold max-w-[230px]">
@@ -360,32 +374,32 @@
   </main>
 
   <!-- VUE 3 : BIBLIOTHÈQUE DES DOCUMENTS & TRAMES PAR DÉFAUT -->
-  <main id="view-templates" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-8">
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <main id="view-templates" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold text-slate-900">Documents & Trames par défaut</h1>
-        <p class="text-slate-600 text-sm mt-1">Créez autant de trames ou de documents que vous le souhaitez et choisissez pour chacun son type d'expertise et son usage.</p>
+        <p class="text-slate-600 text-xs mt-1">Créez autant de trames ou de documents que vous le souhaitez et choisissez pour chacun son type d'expertise et son usage.</p>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
-        <button type="button" onclick="addTemplateItem()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+        <button type="button" onclick="addTemplateItem()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-semibold transition">
           + Ajouter une trame / document
         </button>
-        <button type="button" onclick="saveAllTemplatesToCloud()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition">
+        <button type="button" onclick="saveAllTemplatesToCloud()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition">
           Enregistrer & Synchroniser
         </button>
       </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-slate-200 p-3 mb-6 flex flex-wrap items-center gap-2 shadow-sm">
+    <div class="bg-white rounded-xl border border-slate-200 p-2.5 mb-5 flex flex-wrap items-center gap-2 shadow-sm">
       <span class="text-xs font-bold text-slate-600 px-2">Afficher :</span>
-      <button type="button" onclick="setTemplateFilter('ALL')" id="filter-btn-ALL" class="tpl-filter-btn bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">Tous</button>
-      <button type="button" onclick="setTemplateFilter('Judiciaire')" id="filter-btn-Judiciaire" class="tpl-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition">01 • Judiciaire</button>
-      <button type="button" onclick="setTemplateFilter('Assurance')" id="filter-btn-Assurance" class="tpl-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition">02 • Assurance</button>
-      <button type="button" onclick="setTemplateFilter('Médico-administratif')" id="filter-btn-Médico-administratif" class="tpl-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition">03 • Médico-administratif</button>
-      <button type="button" onclick="setTemplateFilter('Tutelle')" id="filter-btn-Tutelle" class="tpl-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition">04 • Tutelles & Curatelles</button>
+      <button type="button" onclick="setTemplateFilter('ALL')" id="filter-btn-ALL" class="tpl-filter-btn bg-slate-900 text-white px-3 py-1 rounded-lg text-xs font-semibold transition">Tous</button>
+      <button type="button" onclick="setTemplateFilter('Judiciaire')" id="filter-btn-Judiciaire" class="tpl-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1 rounded-lg text-xs font-semibold transition">01 • Judiciaire</button>
+      <button type="button" onclick="setTemplateFilter('Assurance')" id="filter-btn-Assurance" class="tpl-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1 rounded-lg text-xs font-semibold transition">02 • Assurance</button>
+      <button type="button" onclick="setTemplateFilter('Médico-administratif')" id="filter-btn-Médico-administratif" class="tpl-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1 rounded-lg text-xs font-semibold transition">03 • Médico-administratif</button>
+      <button type="button" onclick="setTemplateFilter('Tutelle')" id="filter-btn-Tutelle" class="tpl-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1 rounded-lg text-xs font-semibold transition">04 • Tutelles & Curatelles</button>
     </div>
 
-    <div id="template-items-container" class="space-y-5"></div>
+    <div id="template-items-container" class="space-y-4"></div>
   </main>
 
   <!-- MODALE AUTHENTIFICATION FIREBASE -->
@@ -472,8 +486,8 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const LOCAL_FALLBACK_KEY = 'chronomed_expert_local_cache_v10';
-    const LOCAL_TEMPLATES_KEY = 'chronomed_expert_template_items_v10';
+    const LOCAL_FALLBACK_KEY = 'chronomed_expert_local_cache_v12';
+    const LOCAL_TEMPLATES_KEY = 'chronomed_expert_template_items_v12';
 
     const DEFAULT_TEMPLATE_ITEMS = [
       {
@@ -634,7 +648,7 @@
 
       if (state.user) {
         try {
-          await setDoc(doc(db, 'shared_cases', '__default_templates_v10__'), {
+          await setDoc(doc(db, 'shared_cases', '__default_templates_v12__'), {
             isConfigDoc: true,
             templateItems: state.templateItems,
             updatedAtTimestamp: Date.now(),
@@ -665,7 +679,7 @@
       }
 
       if (user) {
-        statusBtn.className = 'flex items-center gap-2 bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/60 px-3 py-1.5 rounded-lg text-xs font-medium transition';
+        statusBtn.className = 'flex items-center gap-1.5 bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/60 px-2.5 py-1 rounded-lg text-xs font-medium transition';
         statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
         statusText.textContent = `Connecté : ${user.email}`;
         banner.classList.add('hidden');
@@ -705,7 +719,7 @@
           showToast('Erreur de lecture Firestore : vérifiez les règles shared_cases');
         });
       } else {
-        statusBtn.className = 'flex items-center gap-2 bg-amber-950/80 hover:bg-amber-900 text-amber-200 border border-amber-700/60 px-3 py-1.5 rounded-lg text-xs font-medium transition';
+        statusBtn.className = 'flex items-center gap-1.5 bg-amber-950/80 hover:bg-amber-900 text-amber-200 border border-amber-700/60 px-2.5 py-1 rounded-lg text-xs font-medium transition';
         statusDot.className = 'w-2 h-2 rounded-full bg-amber-400';
         statusText.textContent = 'Se connecter au Cloud';
         banner.classList.remove('hidden');
@@ -807,12 +821,12 @@
       }
 
       listEl.innerHTML = matching.map(c => `
-        <div onclick="openExistingCase('${c.id}')" class="py-4 flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50 px-3 rounded-xl transition">
+        <div onclick="openExistingCase('${c.id}')" class="py-3.5 flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50 px-3 rounded-xl transition">
           <div>
-            <div class="font-bold text-slate-900 text-base">${escapeHtml(c.title || 'Dossier sans titre')}</div>
-            <p class="text-xs text-slate-500 mt-1">Mis à jour : ${escapeHtml(c.updatedAt || '')} ${c.lastEditedBy ? '• par ' + escapeHtml(c.lastEditedBy) : ''}</p>
+            <div class="font-bold text-slate-900 text-sm">${escapeHtml(c.title || 'Dossier sans titre')}</div>
+            <p class="text-xs text-slate-500 mt-0.5">Mis à jour : ${escapeHtml(c.updatedAt || '')} ${c.lastEditedBy ? '• par ' + escapeHtml(c.lastEditedBy) : ''}</p>
           </div>
-          <span class="bg-slate-100 text-slate-800 px-3.5 py-1.5 rounded-lg text-xs font-semibold">Ouvrir le dossier →</span>
+          <span class="bg-slate-100 text-slate-800 px-3 py-1.5 rounded-lg text-xs font-semibold">Ouvrir le dossier →</span>
         </div>
       `).join('');
     }
@@ -820,7 +834,7 @@
     function updateHomeTemplatesBadge() {
       const badge = document.getElementById('templates-badge-count');
       if (badge) {
-        badge.textContent = `${state.templateItems.length} trame(s) et document(s) configuré(s)`;
+        badge.textContent = `(${state.templateItems.length})`;
       }
     }
 
@@ -838,11 +852,11 @@
     window.setTemplateFilter = function(filterVal) {
       state.templateFilter = filterVal;
       document.querySelectorAll('.tpl-filter-btn').forEach(btn => {
-        btn.className = 'tpl-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition';
+        btn.className = 'tpl-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1 rounded-lg text-xs font-semibold transition';
       });
       const activeBtn = document.getElementById(`filter-btn-${filterVal}`);
       if (activeBtn) {
-        activeBtn.className = 'tpl-filter-btn bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition';
+        activeBtn.className = 'tpl-filter-btn bg-slate-900 text-white px-3 py-1 rounded-lg text-xs font-semibold transition';
       }
       renderTemplatesLibrary();
     };
@@ -972,20 +986,20 @@
       countEl.textContent = `${state.cases.length} dossier(s)`;
 
       if (state.cases.length === 0) {
-        listEl.innerHTML = `<p class="text-sm text-slate-500 py-4">Aucun dossier dans la base partagée pour le moment. Cliquez sur « + Nouveau dossier » dans l'un des 4 cadres ci-dessus pour démarrer.</p>`;
+        listEl.innerHTML = `<p class="text-xs text-slate-500 py-2">Aucun dossier dans la base partagée pour le moment. Cliquez sur « + Nouveau » sur l'un des 4 cadres ci-dessus pour démarrer.</p>`;
         return;
       }
 
       listEl.innerHTML = state.cases.map(c => `
-        <div onclick="openExistingCase('${c.id}')" class="py-3.5 flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50 px-2 rounded-lg transition">
-          <div>
+        <div onclick="openExistingCase('${c.id}')" class="py-2 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50 px-2 rounded-lg transition">
+          <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">${escapeHtml(c.type)}</span>
-              <span class="font-semibold text-slate-900">${escapeHtml(c.title || 'Dossier sans titre')}</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 shrink-0">${escapeHtml(c.type)}</span>
+              <span class="font-semibold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(c.title || 'Dossier sans titre')}</span>
             </div>
-            <p class="text-xs text-slate-500 mt-1">Mis à jour : ${escapeHtml(c.updatedAt || '')} ${c.lastEditedBy ? '• par ' + escapeHtml(c.lastEditedBy) : ''}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5 truncate">Mis à jour : ${escapeHtml(c.updatedAt || '')} ${c.lastEditedBy ? '• ' + escapeHtml(c.lastEditedBy) : ''}</p>
           </div>
-          <span class="text-sm font-medium text-blue-600">Ouvrir →</span>
+          <span class="text-xs font-semibold text-blue-600 shrink-0">Ouvrir →</span>
         </div>
       `).join('');
     }
