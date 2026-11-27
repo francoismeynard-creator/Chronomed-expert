@@ -484,8 +484,8 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const LOCAL_FALLBACK_KEY = 'chronomed_expert_local_cache_v14';
-    const LOCAL_TEMPLATES_KEY = 'chronomed_expert_template_items_v14';
+    const LOCAL_FALLBACK_KEY = 'chronomed_expert_local_cache_v15';
+    const LOCAL_TEMPLATES_KEY = 'chronomed_expert_template_items_v15';
 
     const DEFAULT_TEMPLATE_ITEMS = [
       {
@@ -584,6 +584,10 @@
         .replace(/"/g, '&quot;');
     }
 
+    function escapeRegExp(str) {
+      return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
     function loadLocalCache() {
       try {
         const raw = localStorage.getItem(LOCAL_FALLBACK_KEY);
@@ -646,7 +650,7 @@
 
       if (state.user) {
         try {
-          await setDoc(doc(db, 'shared_cases', '__default_templates_v14__'), {
+          await setDoc(doc(db, 'shared_cases', '__default_templates_v15__'), {
             isConfigDoc: true,
             templateItems: state.templateItems,
             updatedAtTimestamp: Date.now(),
@@ -1014,6 +1018,7 @@
         updatedAt: new Date().toLocaleDateString('fr-FR'),
         updatedAtTimestamp: Date.now(),
         missionFiles: [],
+        missionDocTexts: {},
         missionText: '',
         missionQuestionsText: '',
         missionIdentityText: '',
@@ -1181,16 +1186,53 @@
       return fullText.trim();
     }
 
+    function extractDocumentDate(text) {
+      const clean = String(text || '').replace(/\s+/g, ' ').trim();
+      if (!clean) return 'Date à préciser';
+
+      const datePattern = '(\\d{2}\\/\\d{2}\\/\\d{4})';
+      const birthContextRegex = new RegExp(
+        `(?:n[ée]\\(e\\)?\\s+le|n[ée]e?\\s+le|naissance|ddn|date\\s+de\\s+naissance)\\s*:?\\s*${datePattern}`,
+        'i'
+      );
+
+      // 1. Privilégier une date explicitement associée à l'émission ou la rédaction du document
+      const docDateRegex = new RegExp(
+        `(?:fait\\s+(?:[àa]|au)\\s+[^\\d]{0,25}\\s+le|r[ée]dig[ée]\\s+le|[ée]dit[ée]\\s+le|compte[\\s-]rendu\\s+du|certificat\\s+du|ordonnance\\s+du|date\\s*:)\\s*${datePattern}`,
+        'i'
+      );
+      const docMatch = clean.match(docDateRegex);
+      if (docMatch && docMatch[1]) {
+        return docMatch[1];
+      }
+
+      // 2. Sinon retenir la première date qui ne correspond pas à une naissance
+      const allDates = [...clean.matchAll(new RegExp(datePattern, 'g'))];
+      for (const match of allDates) {
+        const dateStr = match[1];
+        const idx = match.index || 0;
+        const surroundingBefore = clean.slice(Math.max(0, idx - 35), idx);
+
+        if (!birthContextRegex.test(surroundingBefore + dateStr)) {
+          return dateStr;
+        }
+      }
+
+      return allDates.length > 0 ? allDates[0][1] : 'Date à préciser';
+    }
+
     function registerSingleMedicalDocument(item, fileName, extractedText) {
       const cleanSummary = extractedText.replace(/\s+/g, ' ').trim();
       if (!cleanSummary) return;
 
-      const dateMatch = cleanSummary.match(/(\d{2}\/\d{2}\/\d{4})/);
-      const dateStr = dateMatch ? dateMatch[1] : 'Date à préciser';
-      const ts = dateMatch ? parseFrenchDateToTimestamp(dateStr) : Number.MAX_SAFE_INTEGER;
+      const dateStr = extractDocumentDate(cleanSummary);
+      const ts = dateStr !== 'Date à préciser'
+        ? parseFrenchDateToTimestamp(dateStr)
+        : Number.MAX_SAFE_INTEGER;
       const docTitle = fileName.replace(/\.(pdf|txt|md)$/i, '').trim() || 'Document médical';
 
       item.medicalEntries = Array.isArray(item.medicalEntries) ? item.medicalEntries : [];
+      item.medicalEntries = item.medicalEntries.filter(e => e.fileName !== fileName);
       item.medicalEntries.push({
         fileName,
         dateStr,
@@ -1211,6 +1253,7 @@
       if (zone === 'mission' || zone === 'medical') {
         const statusEl = document.getElementById('pdf-extract-status');
         let extractedChunks = [];
+        const extractedPerFile = {};
 
         for (const f of files) {
           const isPdf = f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf');
@@ -1225,6 +1268,7 @@
               const txt = await extractTextFromPdfFile(f, statusEl);
               if (txt.trim()) {
                 extractedChunks.push(txt.trim());
+                extractedPerFile[f.name] = txt.trim();
                 if (zone === 'medical') {
                   registerSingleMedicalDocument(item, f.name, txt);
                 }
@@ -1245,6 +1289,7 @@
             const txt = await f.text();
             if (txt.trim()) {
               extractedChunks.push(txt.trim());
+              extractedPerFile[f.name] = txt.trim();
               if (zone === 'medical') {
                 registerSingleMedicalDocument(item, f.name, txt);
               }
@@ -1253,10 +1298,11 @@
         }
 
         if (extractedChunks.length > 0) {
-          const joined = extractedChunks.join('\n\n');
           if (zone === 'mission') {
+            item.missionDocTexts = item.missionDocTexts || {};
+            Object.assign(item.missionDocTexts, extractedPerFile);
             const missionBox = document.getElementById('mission-text');
-            missionBox.value = missionBox.value ? (missionBox.value.trim() + '\n\n' + joined) : joined;
+            missionBox.value = Object.values(item.missionDocTexts).join('\n\n');
             item.missionText = missionBox.value;
 
             if (item.type === 'Tutelle') {
@@ -1266,7 +1312,7 @@
             }
           } else if (zone === 'medical') {
             const medBox = document.getElementById('medical-raw-input');
-            medBox.value = medBox.value ? (medBox.value.trim() + '\n\n' + joined) : joined;
+            medBox.value = (item.medicalEntries || []).map(e => e.summary).join('\n\n');
             item.medicalRaw = medBox.value;
             await window.generateOptionAChronology();
           }
@@ -1296,17 +1342,69 @@
       const prop = zone === 'mission' ? 'missionFiles' : (zone === 'admin' ? 'adminFiles' : 'medicalFiles');
       const removedName = item[prop][index];
       item[prop].splice(index, 1);
-      if (zone === 'medical' && Array.isArray(item.medicalEntries)) {
-        const entryIdx = item.medicalEntries.findIndex(e => e.fileName === removedName);
-        if (entryIdx !== -1) {
-          item.medicalEntries.splice(entryIdx, 1);
+
+      if (zone === 'mission') {
+        if (item.missionDocTexts && item.missionDocTexts[removedName]) {
+          delete item.missionDocTexts[removedName];
+        }
+        const missionBox = document.getElementById('mission-text');
+        missionBox.value = Object.values(item.missionDocTexts || {}).join('\n\n');
+        item.missionText = missionBox.value;
+        if (item.type === 'Tutelle') {
+          await window.extractIdentityFromMission();
+        } else {
+          await window.extractQuestionsFromMission();
         }
       }
-      await persistCaseToCloud(item);
-      renderFileChips(`${zone}-files`, item[prop], zone);
+
+      if (zone === 'admin') {
+        const adminBox = document.getElementById('admin-text');
+        const reportEl = document.getElementById('report-body');
+        const safeName = escapeRegExp(removedName);
+        if (adminBox && safeName) {
+          adminBox.value = adminBox.value
+            .split('\n')
+            .filter(line => !new RegExp(safeName, 'i').test(line))
+            .join('\n')
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
+          item.adminText = adminBox.value;
+        }
+        if (reportEl && safeName) {
+          reportEl.value = reportEl.value
+            .split('\n')
+            .filter(line => !new RegExp(`Pièce administrative\\s*:\\s*${safeName}`, 'i').test(line))
+            .join('\n')
+            .replace(/\n{3,}/g, '\n\n');
+          item.reportBody = reportEl.value;
+        }
+      }
+
       if (zone === 'medical') {
+        item.medicalEntries = (item.medicalEntries || []).filter(e => e.fileName !== removedName);
+        const medBox = document.getElementById('medical-raw-input');
+        medBox.value = item.medicalEntries.map(e => e.summary).join('\n\n');
+        item.medicalRaw = medBox.value;
+
+        const safeDocTitle = escapeRegExp(removedName.replace(/\.(pdf|txt|md)$/i, '').trim());
+        const reportEl = document.getElementById('report-body');
+        if (reportEl && safeDocTitle) {
+          reportEl.value = reportEl.value
+            .split('\n')
+            .filter(line => !new RegExp(`– ${safeDocTitle} :`).test(line))
+            .join('\n')
+            .replace(/\n{3,}/g, '\n\n');
+          item.reportBody = reportEl.value;
+        }
+
         await window.generateOptionAChronology();
       }
+
+      item.updatedAt = new Date().toLocaleDateString('fr-FR');
+      item.updatedAtTimestamp = Date.now();
+      await persistCaseToCloud(item);
+      renderFileChips(`${zone}-files`, item[prop], zone);
+      showToast(`« ${removedName} » et ses données associées ont été supprimés`);
     };
 
     function renderFileChips(containerId, files, zone) {
@@ -1476,9 +1574,10 @@
       let entries = Array.isArray(item.medicalEntries) ? [...item.medicalEntries] : [];
 
       if (entries.length === 0 && raw) {
-        const dateMatch = raw.match(/(\d{2}\/\d{2}\/\d{4})/);
-        const dateStr = dateMatch ? dateMatch[1] : 'Date à préciser';
-        const ts = dateMatch ? parseFrenchDateToTimestamp(dateStr) : Number.MAX_SAFE_INTEGER;
+        const dateStr = extractDocumentDate(raw);
+        const ts = dateStr !== 'Date à préciser'
+          ? parseFrenchDateToTimestamp(dateStr)
+          : Number.MAX_SAFE_INTEGER;
         entries.push({
           fileName: 'Document médical',
           dateStr,
