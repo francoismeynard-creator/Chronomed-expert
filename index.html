@@ -244,7 +244,10 @@
         <div id="mission-files" class="space-y-2 mb-3"></div>
 
         <label id="mission-input-label" class="text-xs font-semibold text-slate-700 mb-1">Glissez un PDF (texte ou scan) sur ce rectangle, cliquez sur le bouton ci-dessus ou collez le texte de la mission</label>
-        <textarea id="mission-text" rows="5" oninput="updateCurrentCaseField('missionText', this.value)" placeholder="Glissez un PDF ici ou cliquez sur « + Déposer PDF / fichier mission » pour extraire le texte automatiquement..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y"></textarea>
+        <textarea id="mission-text" rows="4" oninput="updateCurrentCaseField('missionText', this.value)" placeholder="Glissez un PDF ici ou cliquez sur « + Déposer PDF / fichier mission » pour extraire le texte automatiquement..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y"></textarea>
+
+        <!-- PIÈCES MODIFIABLES DE LA MISSION -->
+        <div id="mission-entries-preview" class="mt-3 bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm text-slate-800 space-y-2 max-h-52 overflow-y-auto"></div>
 
         <!-- MODE STANDARD -->
         <div id="mission-questions-mode" class="mt-3 flex flex-col">
@@ -257,7 +260,7 @@
             </button>
           </div>
 
-          <div class="mt-4 bg-blue-50/50 border border-blue-200/80 rounded-xl p-3">
+          <div class="mt-3 bg-blue-50/50 border border-blue-200/80 rounded-xl p-3">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-bold text-blue-900">Questions récupérées dans la mission (modifiables avant insertion)</span>
               <button type="button" onclick="addManualQuestion()" class="text-xs font-semibold text-blue-700 hover:text-blue-900">+ Ajouter une question</button>
@@ -277,7 +280,7 @@
             </button>
           </div>
 
-          <div class="mt-4 bg-purple-50/60 border border-purple-200 rounded-xl p-3">
+          <div class="mt-3 bg-purple-50/60 border border-purple-200 rounded-xl p-3">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-bold text-purple-900">Identité extraite (personne à protéger)</span>
               <span class="text-[11px] text-purple-700">Les questions sont déjà dans votre trame</span>
@@ -288,7 +291,7 @@
       </section>
 
       <!-- RECTANGLE 2 : DOCUMENTS ADMINISTRATIFS -->
-      <section class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-sm flex flex-col">
+      <section id="admin-drop-zone" class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-sm flex flex-col transition">
         <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
           <div>
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Rectangle 2 / 4</span>
@@ -296,14 +299,17 @@
           </div>
           <label class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">
             + Déposer pièces admin
-            <input type="file" multiple onchange="handleFileDrop(event, 'admin')" class="hidden" />
+            <input type="file" accept=".pdf,.txt,.md,application/pdf,text/plain" multiple onchange="handleFileDrop(event, 'admin')" class="hidden" />
           </label>
         </div>
 
         <div id="admin-files" class="space-y-2 mb-3"></div>
 
-        <label class="text-xs font-semibold text-slate-700 mb-1">Notes & pièces administratives (convocations, AR, CNI, attestations, courriers)</label>
-        <textarea id="admin-text" rows="5" oninput="updateCurrentCaseField('adminText', this.value)" placeholder="Listez ou collez les éléments administratifs (date de convocation, pièces d'identité, attestations employeur, courriers des parties)..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none resize-y"></textarea>
+        <label class="text-xs font-semibold text-slate-700 mb-1">Glissez un PDF administratif (convocation, AR, attestation, courrier) ou saisissez vos notes</label>
+        <textarea id="admin-text" rows="4" oninput="updateCurrentCaseField('adminText', this.value)" placeholder="Listez ou collez les éléments administratifs (date de convocation, pièces d'identité, attestations employeur, courriers des parties)..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none resize-y"></textarea>
+
+        <!-- PIÈCES MODIFIABLES ADMINISTRATIVES -->
+        <div id="admin-entries-preview" class="mt-3 bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm text-slate-800 space-y-2 max-h-52 overflow-y-auto"></div>
 
         <button type="button" onclick="injectAdminIntoReport()" class="mt-3 self-start bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
           Insérer les éléments admin dans le rapport →
@@ -337,7 +343,7 @@
           </button>
         </div>
 
-        <div id="option-a-preview" class="mt-4 bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm text-slate-800 space-y-1.5 max-h-48 overflow-y-auto"></div>
+        <div id="option-a-preview" class="mt-4 bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm text-slate-800 space-y-2 max-h-60 overflow-y-auto"></div>
       </section>
 
       <!-- RECTANGLE 4 : CORPS DE L'EXPERTISE (PRÊT POUR WORD WINDOWS) -->
@@ -365,7 +371,7 @@
           </div>
         </div>
 
-        <textarea id="report-body" rows="14" oninput="updateCurrentCaseField('reportBody', this.value)" class="w-full rounded-xl border border-slate-300 p-3.5 text-sm leading-relaxed word-preview-sans focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none resize-y flex-1"></textarea>
+        <textarea id="report-body" rows="16" oninput="updateCurrentCaseField('reportBody', this.value)" class="w-full rounded-xl border border-slate-300 p-3.5 text-sm leading-relaxed word-preview-sans focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none resize-y flex-1"></textarea>
       </section>
 
     </div>
@@ -484,8 +490,8 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const LOCAL_FALLBACK_KEY = 'chronomed_expert_local_cache_v15';
-    const LOCAL_TEMPLATES_KEY = 'chronomed_expert_template_items_v15';
+    const LOCAL_FALLBACK_KEY = 'chronomed_expert_local_cache_v16';
+    const LOCAL_TEMPLATES_KEY = 'chronomed_expert_template_items_v16';
 
     const DEFAULT_TEMPLATE_ITEMS = [
       {
@@ -493,35 +499,93 @@
         title: 'Trame principale — Expertise Judiciaire',
         expertiseType: 'Judiciaire',
         role: 'primary',
-        content: `RAPPORT D'EXPERTISE MÉDICALE JUDICIAIRE\n\nI. PIÈCES ADMINISTRATIVES ET CONVOCATIONS\n\nII. RAPPEL CHRONOLOGIQUE DES PIÈCES MÉDICALES\n\nIII. ANAMNÈSE, DOLÉANCES ET EXAMEN CLINIQUE\n\nIV. QUESTIONS DE LA MISSION ET RÉPONSES DE L'EXPERT\n\nV. CONCLUSIONS\n`
+        content: `RAPPORT D'EXPERTISE MÉDICALE JUDICIAIRE
+
+I. PIÈCES ADMINISTRATIVES ET CONVOCATIONS
+
+II. RAPPEL CHRONOLOGIQUE DES PIÈCES MÉDICALES
+
+III. ANAMNÈSE, DOLÉANCES ET EXAMEN CLINIQUE
+
+IV. QUESTIONS DE LA MISSION ET RÉPONSES DE L'EXPERT
+
+V. CONCLUSIONS
+`
       },
       {
         id: 'tpl-default-judiciaire-clinique',
         title: 'Trame Examen Clinique — Expertise Judiciaire',
         expertiseType: 'Judiciaire',
         role: 'snippet',
-        content: `EXAMEN CLINIQUE\n- Poids / Taille / Latéralité :\n- État général et attitude spontanée :\n- Examen du rachis :\n- Examen des membres supérieurs :\n- Examen des membres inférieurs :\n- Examen neurologique et sensoriel :\n- Retentissement fonctionnel constaté :\n`
+        content: `EXAMEN CLINIQUE
+- Poids / Taille / Latéralité :
+- État général et attitude spontanée :
+- Examen du rachis :
+- Examen des membres supérieurs :
+- Examen des membres inférieurs :
+- Examen neurologique et sensoriel :
+- Retentissement fonctionnel constaté :
+`
       },
       {
         id: 'tpl-default-assurance',
         title: 'Trame principale — Expertise d’Assurance',
         expertiseType: 'Assurance',
         role: 'primary',
-        content: `RAPPORT D'EXPERTISE MÉDICALE (ASSURANCE)\n\nI. ÉLÉMENTS ADMINISTRATIFS\n\nII. CHRONOLOGIE MÉDICALE\n\nIII. EXAMEN CLINIQUE\n\nIV. QUESTIONS DE LA MISSION ET RÉPONSES\n\nV. CONCLUSIONS\n`
+        content: `RAPPORT D'EXPERTISE MÉDICALE (ASSURANCE)
+
+I. ÉLÉMENTS ADMINISTRATIFS
+
+II. CHRONOLOGIE MÉDICALE
+
+III. EXAMEN CLINIQUE
+
+IV. QUESTIONS DE LA MISSION ET RÉPONSES
+
+V. CONCLUSIONS
+`
       },
       {
         id: 'tpl-default-medico',
         title: 'Trame principale — Médico-administratif & Sociétés',
         expertiseType: 'Médico-administratif',
         role: 'primary',
-        content: `RAPPORT D'EXPERTISE MÉDICO-ADMINISTRATIVE / SOCIÉTÉ\n\nI. ÉLÉMENTS ADMINISTRATIFS ET PROFESSIONNELS\n\nII. HISTORIQUE MÉDICAL CHRONOLOGIQUE\n\nIII. QUESTIONS POSÉES ET AVIS MÉDICO-ADMINISTRATIF\n\nIV. CONCLUSIONS\n`
+        content: `RAPPORT D'EXPERTISE MÉDICO-ADMINISTRATIVE / SOCIÉTÉ
+
+I. ÉLÉMENTS ADMINISTRATIFS ET PROFESSIONNELS
+
+II. HISTORIQUE MÉDICAL CHRONOLOGIQUE
+
+III. QUESTIONS POSÉES ET AVIS MÉDICO-ADMINISTRATIF
+
+IV. CONCLUSIONS
+`
       },
       {
         id: 'tpl-default-tutelle',
         title: 'Trame par défaut — Tutelles & Curatelles',
         expertiseType: 'Tutelle',
         role: 'primary',
-        content: `CERTIFICAT MÉDICAL CIRCONSTANCIÉ (ARTICLE 431 DU CODE CIVIL)\n\nIDENTITÉ DE LA PERSONNE À PROTÉGER :\n\nI. CONDITIONS D'EXAMEN ET PIÈCES CONSULTÉES\n\nII. ANTÉCÉDENTS ET CHRONOLOGIE MÉDICALE\n\nIII. DESCRIPTION CLINIQUE ET ALTÉRATION DES FACULTÉS\n- Facultés mentales :\n- Facultés corporelles empêchant l'expression de la volonté :\n\nIV. CONSÉQUENCES SUR LA NÉCESSITÉ D'UNE ASSISTANCE OU D'UNE REPRÉSENTATION\n- Actes de la vie civile et gestion patrimoniale :\n- Protection de la personne :\n- Audition par le juge des tutelles (compatible / incompatible) :\n- Droit de vote :\n\nV. CONCLUSIONS\n`
+        content: `CERTIFICAT MÉDICAL CIRCONSTANCIÉ (ARTICLE 431 DU CODE CIVIL)
+
+IDENTITÉ DE LA PERSONNE À PROTÉGER :
+
+I. CONDITIONS D'EXAMEN ET PIÈCES CONSULTÉES
+
+II. ANTÉCÉDENTS ET CHRONOLOGIE MÉDICALE
+
+III. DESCRIPTION CLINIQUE ET ALTÉRATION DES FACULTÉS
+- Facultés mentales :
+- Facultés corporelles empêchant l'expression de la volonté :
+
+IV. CONSÉQUENCES SUR LA NÉCESSITÉ D'UNE ASSISTANCE OU D'UNE REPRÉSENTATION
+- Actes de la vie civile et gestion patrimoniale :
+- Protection de la personne :
+- Audition par le juge des tutelles (compatible / incompatible) :
+- Droit de vote :
+
+V. CONCLUSIONS
+`
       }
     ];
 
@@ -566,6 +630,7 @@
     }
 
     initDropZone('mission-drop-zone', 'mission');
+    initDropZone('admin-drop-zone', 'admin');
     initDropZone('medical-drop-zone', 'medical');
 
     function showToast(message) {
@@ -650,7 +715,7 @@
 
       if (state.user) {
         try {
-          await setDoc(doc(db, 'shared_cases', '__default_templates_v15__'), {
+          await setDoc(doc(db, 'shared_cases', '__default_templates_v16__'), {
             isConfigDoc: true,
             templateItems: state.templateItems,
             updatedAtTimestamp: Date.now(),
@@ -1018,11 +1083,13 @@
         updatedAt: new Date().toLocaleDateString('fr-FR'),
         updatedAtTimestamp: Date.now(),
         missionFiles: [],
+        missionEntries: [],
         missionDocTexts: {},
         missionText: '',
         missionQuestionsText: '',
         missionIdentityText: '',
         adminFiles: [],
+        adminEntries: [],
         adminText: '',
         medicalFiles: [],
         medicalEntries: [],
@@ -1050,9 +1117,31 @@
       refreshOpenCaseFromState();
     };
 
+    function ensureZoneEntriesBackwardsCompat(item) {
+      if (!Array.isArray(item.missionEntries)) {
+        item.missionEntries = [];
+        if (item.missionDocTexts && typeof item.missionDocTexts === 'object') {
+          Object.entries(item.missionDocTexts).forEach(([fileName, text]) => {
+            item.missionEntries.push({
+              fileName,
+              title: fileName.replace(/\.(pdf|txt|md)$/i, '').trim() || fileName,
+              text: String(text || '')
+            });
+          });
+        }
+      }
+      if (!Array.isArray(item.adminEntries)) {
+        item.adminEntries = [];
+      }
+      if (!Array.isArray(item.medicalEntries)) {
+        item.medicalEntries = [];
+      }
+    }
+
     function refreshOpenCaseFromState() {
       const item = getCurrentCase();
       if (!item) return;
+      ensureZoneEntriesBackwardsCompat(item);
       document.getElementById('active-badge').textContent = item.type;
 
       const isTutelle = item.type === 'Tutelle';
@@ -1091,7 +1180,10 @@
       renderFileChips('mission-files', item.missionFiles || [], 'mission');
       renderFileChips('admin-files', item.adminFiles || [], 'admin');
       renderFileChips('medical-files', item.medicalFiles || [], 'medical');
-      renderOptionAPreview(item.optionALines || []);
+
+      renderZoneEntriesPreview('mission');
+      renderZoneEntriesPreview('admin');
+      renderOptionAPreview(item.medicalEntries || []);
     }
 
     function getCurrentCase() {
@@ -1196,7 +1288,6 @@
         'i'
       );
 
-      // 1. Privilégier une date explicitement associée à l'émission ou la rédaction du document
       const docDateRegex = new RegExp(
         `(?:fait\\s+(?:[àa]|au)\\s+[^\\d]{0,25}\\s+le|r[ée]dig[ée]\\s+le|[ée]dit[ée]\\s+le|compte[\\s-]rendu\\s+du|certificat\\s+du|ordonnance\\s+du|date\\s*:)\\s*${datePattern}`,
         'i'
@@ -1206,7 +1297,6 @@
         return docMatch[1];
       }
 
-      // 2. Sinon retenir la première date qui ne correspond pas à une naissance
       const allDates = [...clean.matchAll(new RegExp(datePattern, 'g'))];
       for (const match of allDates) {
         const dateStr = match[1];
@@ -1221,107 +1311,206 @@
       return allDates.length > 0 ? allDates[0][1] : 'Date à préciser';
     }
 
-    function registerSingleMedicalDocument(item, fileName, extractedText) {
-      const cleanSummary = extractedText.replace(/\s+/g, ' ').trim();
-      if (!cleanSummary) return;
+    function registerSingleZoneDocument(item, zone, fileName, extractedText) {
+      const cleanText = String(extractedText || '').trim();
+      const docTitle = fileName.replace(/\.(pdf|txt|md)$/i, '').trim() || 'Document';
 
-      const dateStr = extractDocumentDate(cleanSummary);
-      const ts = dateStr !== 'Date à préciser'
-        ? parseFrenchDateToTimestamp(dateStr)
-        : Number.MAX_SAFE_INTEGER;
-      const docTitle = fileName.replace(/\.(pdf|txt|md)$/i, '').trim() || 'Document médical';
+      if (zone === 'mission') {
+        item.missionEntries = Array.isArray(item.missionEntries) ? item.missionEntries : [];
+        item.missionEntries = item.missionEntries.filter(e => e.fileName !== fileName);
+        item.missionEntries.push({
+          fileName,
+          title: docTitle,
+          text: cleanText
+        });
+        item.missionDocTexts = item.missionDocTexts || {};
+        item.missionDocTexts[fileName] = cleanText;
+      } else if (zone === 'admin') {
+        const dateStr = extractDocumentDate(cleanText);
+        item.adminEntries = Array.isArray(item.adminEntries) ? item.adminEntries : [];
+        item.adminEntries = item.adminEntries.filter(e => e.fileName !== fileName);
+        item.adminEntries.push({
+          fileName,
+          dateStr,
+          title: docTitle,
+          text: cleanText || `Pièce administrative : ${fileName}`
+        });
+      } else if (zone === 'medical') {
+        const cleanSummary = cleanText.replace(/\s+/g, ' ').trim();
+        if (!cleanSummary) return;
+        const dateStr = extractDocumentDate(cleanSummary);
+        const ts = dateStr !== 'Date à préciser'
+          ? parseFrenchDateToTimestamp(dateStr)
+          : Number.MAX_SAFE_INTEGER;
+        item.medicalEntries = Array.isArray(item.medicalEntries) ? item.medicalEntries : [];
+        item.medicalEntries = item.medicalEntries.filter(e => e.fileName !== fileName);
+        item.medicalEntries.push({
+          fileName,
+          dateStr,
+          ts,
+          title: docTitle,
+          summary: cleanSummary
+        });
+      }
+    }
 
-      item.medicalEntries = Array.isArray(item.medicalEntries) ? item.medicalEntries : [];
-      item.medicalEntries = item.medicalEntries.filter(e => e.fileName !== fileName);
-      item.medicalEntries.push({
-        fileName,
-        dateStr,
-        ts,
-        title: docTitle,
-        summary: cleanSummary
-      });
+    window.updateZoneEntryText = function(zone, fileName, newText) {
+      const item = getCurrentCase();
+      if (!item) return;
+
+      if (zone === 'mission') {
+        item.missionEntries = Array.isArray(item.missionEntries) ? item.missionEntries : [];
+        const entry = item.missionEntries.find(e => e.fileName === fileName);
+        if (entry) entry.text = newText;
+        item.missionDocTexts = item.missionDocTexts || {};
+        item.missionDocTexts[fileName] = newText;
+        const missionBox = document.getElementById('mission-text');
+        if (missionBox) {
+          missionBox.value = item.missionEntries.map(e => e.text).filter(Boolean).join('\n\n');
+          item.missionText = missionBox.value;
+        }
+      } else if (zone === 'admin') {
+        item.adminEntries = Array.isArray(item.adminEntries) ? item.adminEntries : [];
+        const entry = item.adminEntries.find(e => e.fileName === fileName);
+        if (entry) entry.text = newText;
+        const adminBox = document.getElementById('admin-text');
+        if (adminBox) {
+          adminBox.value = item.adminEntries.map(e => e.text).filter(Boolean).join('\n\n');
+          item.adminText = adminBox.value;
+        }
+      }
+
+      item.updatedAt = new Date().toLocaleDateString('fr-FR');
+      item.updatedAtTimestamp = Date.now();
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = setTimeout(() => persistCaseToCloud(item), 600);
+    };
+
+    function renderZoneEntriesPreview(zone) {
+      const item = getCurrentCase();
+      const containerId = zone === 'mission' ? 'mission-entries-preview' : 'admin-entries-preview';
+      const el = document.getElementById(containerId);
+      if (!el || !item) return;
+
+      const entries = zone === 'mission' ? (item.missionEntries || []) : (item.adminEntries || []);
+      const ringColor = zone === 'mission' ? 'focus:ring-blue-500' : 'focus:ring-emerald-500';
+      const emptyLabel = zone === 'mission'
+        ? "Pièces de mission modifiables : déposez un document ci-dessus pour pouvoir élaguer son contenu avant extraction."
+        : "Pièces administratives modifiables : déposez un document ci-dessus pour pouvoir supprimer les passages superflus avant insertion.";
+
+      if (!entries.length) {
+        el.innerHTML = `<p class="text-xs text-slate-400">${emptyLabel}</p>`;
+        return;
+      }
+
+      el.innerHTML = entries.map((entry, idx) => {
+        const dateBadge = entry.dateStr ? ` – ${escapeHtml(entry.dateStr)}` : '';
+        const safeFileAttr = escapeHtml(entry.fileName);
+        const safeFileJs = escapeHtml(entry.fileName).replace(/'/g, "\\'");
+        return `
+          <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-900">
+              <span class="truncate">Pièce ${zone === 'mission' ? 'mission' : 'admin'} n° ${idx + 1}${dateBadge} – ${escapeHtml(entry.title || entry.fileName)}</span>
+              <span class="text-[11px] font-normal text-slate-500 shrink-0">Modifiable</span>
+            </div>
+            <textarea
+              rows="3"
+              data-zone-file="${safeFileAttr}"
+              oninput="updateZoneEntryText('${zone}', '${safeFileJs}', this.value)"
+              class="w-full rounded border border-slate-200 bg-slate-50 focus:bg-white p-2 text-xs text-slate-800 focus:ring-2 ${ringColor} outline-none resize-y"
+            >${escapeHtml(entry.text || '')}</textarea>
+          </div>
+        `;
+      }).join('');
     }
 
     async function processDroppedFiles(files, zone) {
       const item = getCurrentCase();
       if (!item || !files || !files.length) return;
+      ensureZoneEntriesBackwardsCompat(item);
+
       const names = files.map(f => f.name);
       const prop = zone === 'mission' ? 'missionFiles' : (zone === 'admin' ? 'adminFiles' : 'medicalFiles');
       item[prop] = [...(item[prop] || []), ...names];
       renderFileChips(`${zone}-files`, item[prop], zone);
 
-      if (zone === 'mission' || zone === 'medical') {
-        const statusEl = document.getElementById('pdf-extract-status');
-        let extractedChunks = [];
-        const extractedPerFile = {};
+      const statusEl = document.getElementById('pdf-extract-status');
+      let extractedCount = 0;
 
-        for (const f of files) {
-          const isPdf = f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf');
-          const isText = f.type.startsWith('text/') || /\.(txt|md)$/i.test(f.name);
+      for (const f of files) {
+        const isPdf = f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf');
+        const isText = f.type.startsWith('text/') || /\.(txt|md)$/i.test(f.name);
 
-          if (isPdf) {
-            if (statusEl) {
-              statusEl.textContent = `Lecture du PDF « ${f.name} » en cours...`;
-              statusEl.classList.remove('hidden');
-            }
-            try {
-              const txt = await extractTextFromPdfFile(f, statusEl);
-              if (txt.trim()) {
-                extractedChunks.push(txt.trim());
-                extractedPerFile[f.name] = txt.trim();
-                if (zone === 'medical') {
-                  registerSingleMedicalDocument(item, f.name, txt);
-                }
-              } else {
-                if (statusEl) {
-                  statusEl.textContent = `⚠ Aucun texte détecté dans « ${f.name} » (scan vide ou protégé).`;
-                }
-                showToast(`Aucun texte extrait dans « ${f.name} »`);
-              }
-            } catch (err) {
-              console.error('Erreur PDF/OCR:', err);
-              if (statusEl) {
-                statusEl.textContent = `⚠ Échec lecture/OCR sur « ${f.name} » : ${err.message || err}`;
-              }
-              showToast(`Erreur OCR/PDF : ${err.message || 'voir message'}`);
-            }
-          } else if (isText) {
-            const txt = await f.text();
-            if (txt.trim()) {
-              extractedChunks.push(txt.trim());
-              extractedPerFile[f.name] = txt.trim();
-              if (zone === 'medical') {
-                registerSingleMedicalDocument(item, f.name, txt);
-              }
-            }
-          }
-        }
-
-        if (extractedChunks.length > 0) {
-          if (zone === 'mission') {
-            item.missionDocTexts = item.missionDocTexts || {};
-            Object.assign(item.missionDocTexts, extractedPerFile);
-            const missionBox = document.getElementById('mission-text');
-            missionBox.value = Object.values(item.missionDocTexts).join('\n\n');
-            item.missionText = missionBox.value;
-
-            if (item.type === 'Tutelle') {
-              await window.extractIdentityFromMission();
-            } else {
-              await window.extractQuestionsFromMission();
-            }
-          } else if (zone === 'medical') {
-            const medBox = document.getElementById('medical-raw-input');
-            medBox.value = (item.medicalEntries || []).map(e => e.summary).join('\n\n');
-            item.medicalRaw = medBox.value;
-            await window.generateOptionAChronology();
-          }
-
+        if (isPdf) {
           if (statusEl) {
-            statusEl.textContent = `✓ Texte extrait (${extractedChunks.length} fichier(s))`;
+            statusEl.textContent = `Lecture du PDF « ${f.name} » en cours...`;
             statusEl.classList.remove('hidden');
           }
+          try {
+            const txt = await extractTextFromPdfFile(f, statusEl);
+            if (txt.trim()) {
+              extractedCount++;
+              registerSingleZoneDocument(item, zone, f.name, txt);
+            } else {
+              if (zone === 'admin') {
+                registerSingleZoneDocument(item, 'admin', f.name, `Pièce administrative : ${f.name}`);
+              }
+              if (statusEl) {
+                statusEl.textContent = `⚠ Aucun texte détecté dans « ${f.name} » (scan vide ou protégé).`;
+              }
+              showToast(`Aucun texte extrait dans « ${f.name} »`);
+            }
+          } catch (err) {
+            console.error('Erreur PDF/OCR:', err);
+            if (zone === 'admin') {
+              registerSingleZoneDocument(item, 'admin', f.name, `Pièce administrative : ${f.name}`);
+            }
+            if (statusEl) {
+              statusEl.textContent = `⚠ Échec lecture/OCR sur « ${f.name} » : ${err.message || err}`;
+            }
+            showToast(`Erreur OCR/PDF : ${err.message || 'voir message'}`);
+          }
+        } else if (isText) {
+          const txt = await f.text();
+          if (txt.trim()) {
+            extractedCount++;
+            registerSingleZoneDocument(item, zone, f.name, txt);
+          } else if (zone === 'admin') {
+            registerSingleZoneDocument(item, 'admin', f.name, `Pièce administrative : ${f.name}`);
+          }
+        } else if (zone === 'admin') {
+          registerSingleZoneDocument(item, 'admin', f.name, `Pièce administrative : ${f.name}`);
         }
+      }
+
+      if (zone === 'mission') {
+        const missionBox = document.getElementById('mission-text');
+        missionBox.value = (item.missionEntries || []).map(e => e.text).filter(Boolean).join('\n\n');
+        item.missionText = missionBox.value;
+        renderZoneEntriesPreview('mission');
+
+        if (extractedCount > 0) {
+          if (item.type === 'Tutelle') {
+            await window.extractIdentityFromMission();
+          } else {
+            await window.extractQuestionsFromMission();
+          }
+        }
+      } else if (zone === 'admin') {
+        const adminBox = document.getElementById('admin-text');
+        adminBox.value = (item.adminEntries || []).map(e => e.text).filter(Boolean).join('\n\n');
+        item.adminText = adminBox.value;
+        renderZoneEntriesPreview('admin');
+      } else if (zone === 'medical' && extractedCount > 0) {
+        const medBox = document.getElementById('medical-raw-input');
+        medBox.value = (item.medicalEntries || []).map(e => e.summary).join('\n\n');
+        item.medicalRaw = medBox.value;
+        await window.generateOptionAChronology();
+      }
+
+      if (extractedCount > 0 && statusEl) {
+        statusEl.textContent = `✓ Texte extrait (${extractedCount} fichier(s))`;
+        statusEl.classList.remove('hidden');
       }
 
       item.updatedAt = new Date().toLocaleDateString('fr-FR');
@@ -1339,43 +1528,62 @@
     window.removeFile = async function(zone, index) {
       const item = getCurrentCase();
       if (!item) return;
+      ensureZoneEntriesBackwardsCompat(item);
+
       const prop = zone === 'mission' ? 'missionFiles' : (zone === 'admin' ? 'adminFiles' : 'medicalFiles');
       const removedName = item[prop][index];
       item[prop].splice(index, 1);
 
       if (zone === 'mission') {
+        item.missionEntries = (item.missionEntries || []).filter(e => e.fileName !== removedName);
         if (item.missionDocTexts && item.missionDocTexts[removedName]) {
           delete item.missionDocTexts[removedName];
         }
         const missionBox = document.getElementById('mission-text');
-        missionBox.value = Object.values(item.missionDocTexts || {}).join('\n\n');
+        missionBox.value = item.missionEntries.map(e => e.text).filter(Boolean).join('\n\n');
         item.missionText = missionBox.value;
+        renderZoneEntriesPreview('mission');
+
         if (item.type === 'Tutelle') {
-          await window.extractIdentityFromMission();
+          if (item.missionText.trim()) {
+            await window.extractIdentityFromMission();
+          } else {
+            document.getElementById('mission-identity-box').value = '';
+            item.missionIdentityText = '';
+          }
         } else {
-          await window.extractQuestionsFromMission();
+          if (item.missionText.trim()) {
+            await window.extractQuestionsFromMission();
+          } else {
+            document.getElementById('mission-questions-list').value = '';
+            item.missionQuestionsText = '';
+          }
         }
       }
 
       if (zone === 'admin') {
+        const removedEntry = (item.adminEntries || []).find(e => e.fileName === removedName);
+        item.adminEntries = (item.adminEntries || []).filter(e => e.fileName !== removedName);
+
         const adminBox = document.getElementById('admin-text');
+        adminBox.value = item.adminEntries.map(e => e.text).filter(Boolean).join('\n\n');
+        item.adminText = adminBox.value;
+        renderZoneEntriesPreview('admin');
+
         const reportEl = document.getElementById('report-body');
-        const safeName = escapeRegExp(removedName);
-        if (adminBox && safeName) {
-          adminBox.value = adminBox.value
-            .split('\n')
-            .filter(line => !new RegExp(safeName, 'i').test(line))
-            .join('\n')
-            .replace(/\n{3,}/g, '\n\n')
-            .trim();
-          item.adminText = adminBox.value;
-        }
-        if (reportEl && safeName) {
-          reportEl.value = reportEl.value
+        if (reportEl) {
+          const safeName = escapeRegExp(removedName);
+          const safeTitle = escapeRegExp(removedName.replace(/\.(pdf|txt|md)$/i, '').trim());
+          let updatedReport = reportEl.value
             .split('\n')
             .filter(line => !new RegExp(`Pièce administrative\\s*:\\s*${safeName}`, 'i').test(line))
-            .join('\n')
-            .replace(/\n{3,}/g, '\n\n');
+            .filter(line => !(safeTitle && new RegExp(`– ${safeTitle} :`).test(line)))
+            .join('\n');
+
+          if (removedEntry && removedEntry.text && removedEntry.text.trim()) {
+            updatedReport = updatedReport.replace(removedEntry.text.trim(), '');
+          }
+          reportEl.value = updatedReport.replace(/\n{3,}/g, '\n\n');
           item.reportBody = reportEl.value;
         }
       }
@@ -1422,11 +1630,28 @@
       `).join('');
     }
 
+    function getCleanedMissionText(item) {
+      const previewEl = document.getElementById('mission-entries-preview');
+      if (previewEl && Array.isArray(item.missionEntries) && item.missionEntries.length > 0) {
+        previewEl.querySelectorAll('[data-zone-file]').forEach(el => {
+          const fname = el.getAttribute('data-zone-file');
+          const entry = item.missionEntries.find(e => e.fileName === fname);
+          if (entry) entry.text = el.value;
+        });
+        const joined = item.missionEntries.map(e => e.text).filter(Boolean).join('\n\n');
+        document.getElementById('mission-text').value = joined;
+        item.missionText = joined;
+        return joined.trim();
+      }
+      const raw = (document.getElementById('mission-text').value || '').trim();
+      item.missionText = raw;
+      return raw;
+    }
+
     window.extractIdentityFromMission = async function() {
       const item = getCurrentCase();
       if (!item) return;
-      const text = (document.getElementById('mission-text').value || '').trim();
-      item.missionText = text;
+      const text = getCleanedMissionText(item);
       if (!text) return showToast('Déposez un PDF ou collez le texte de la demande');
 
       const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -1445,7 +1670,7 @@
       const item = getCurrentCase();
       if (!item) return;
       let idText = (document.getElementById('mission-identity-box').value || '').trim();
-      if (!idText && (document.getElementById('mission-text').value || '').trim()) {
+      if (!idText && getCleanedMissionText(item)) {
         await window.extractIdentityFromMission();
         idText = (document.getElementById('mission-identity-box').value || '').trim();
       }
@@ -1489,8 +1714,7 @@
     window.extractQuestionsFromMission = async function() {
       const item = getCurrentCase();
       if (!item) return;
-      const sourceText = document.getElementById('mission-text').value || '';
-      item.missionText = sourceText;
+      const sourceText = getCleanedMissionText(item);
       const extracted = extractQuestionsFromText(sourceText);
 
       if (!extracted.length) {
@@ -1522,7 +1746,7 @@
       if (!item) return;
       let qText = (document.getElementById('mission-questions-list').value || '').trim();
 
-      if (!qText && (document.getElementById('mission-text').value || '').trim()) {
+      if (!qText && getCleanedMissionText(item)) {
         await window.extractQuestionsFromMission();
         qText = (document.getElementById('mission-questions-list').value || '').trim();
       }
@@ -1550,13 +1774,38 @@
     window.injectAdminIntoReport = async function() {
       const item = getCurrentCase();
       if (!item) return;
-      const adminBlock = [item.adminText, ...(item.adminFiles || []).map(f => `• Pièce administrative : ${f}`)].filter(Boolean).join('\n');
+
+      const previewEl = document.getElementById('admin-entries-preview');
+      let adminBlock = '';
+
+      if (previewEl && Array.isArray(item.adminEntries) && item.adminEntries.length > 0) {
+        previewEl.querySelectorAll('[data-zone-file]').forEach(el => {
+          const fname = el.getAttribute('data-zone-file');
+          const entry = item.adminEntries.find(e => e.fileName === fname);
+          if (entry) entry.text = el.value.trim();
+        });
+        const lines = item.adminEntries
+          .filter(e => (e.text || '').trim())
+          .map((e, idx) => `• Pièce admin n° ${idx + 1} – ${e.dateStr || 'Date à préciser'} – ${e.title} : ${e.text.replace(/\s+/g, ' ').trim()}`);
+        adminBlock = lines.join('\n');
+        document.getElementById('admin-text').value = item.adminEntries.map(e => e.text).filter(Boolean).join('\n\n');
+        item.adminText = document.getElementById('admin-text').value;
+      } else {
+        const manualAdmin = (document.getElementById('admin-text').value || '').trim();
+        item.adminText = manualAdmin;
+        adminBlock = [manualAdmin, ...(item.adminFiles || []).map(f => `• Pièce administrative : ${f}`)].filter(Boolean).join('\n');
+      }
+
       if (!adminBlock) return showToast('Rien à insérer en Administratif');
       const textarea = document.getElementById('report-body');
-      textarea.value = textarea.value.replace(/(I\.\s*[^\n]*(ADMINISTRATIFS|CONDITIONS)[^\n]*\n)/i, `$1\n${adminBlock}\n`);
+      if (/(I\.\s*[^\n]*(ADMINISTRATIFS|CONDITIONS)[^\n]*\n)/i.test(textarea.value)) {
+        textarea.value = textarea.value.replace(/(I\.\s*[^\n]*(ADMINISTRATIFS|CONDITIONS)[^\n]*\n)/i, `$1\n${adminBlock}\n`);
+      } else {
+        textarea.value += `\n\nPIÈCES ADMINISTRATIVES\n${adminBlock}\n`;
+      }
       item.reportBody = textarea.value;
       await persistCaseToCloud(item);
-      showToast('Éléments administratifs insérés');
+      showToast('Éléments administratifs nettoyés insérés');
     };
 
     function parseFrenchDateToTimestamp(dateStr) {
@@ -1565,9 +1814,41 @@
       return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime();
     }
 
+    window.updateMedicalEntrySummary = function(fileName, newText) {
+      const item = getCurrentCase();
+      if (!item || !Array.isArray(item.medicalEntries)) return;
+      const entry = item.medicalEntries.find(e => e.fileName === fileName);
+      if (entry) {
+        entry.summary = newText;
+        entry.editedManually = true;
+      }
+      const medBox = document.getElementById('medical-raw-input');
+      if (medBox) {
+        medBox.value = item.medicalEntries.map(e => e.summary).join('\n\n');
+        item.medicalRaw = medBox.value;
+      }
+      item.updatedAt = new Date().toLocaleDateString('fr-FR');
+      item.updatedAtTimestamp = Date.now();
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = setTimeout(() => persistCaseToCloud(item), 600);
+    };
+
     window.generateOptionAChronology = async function() {
       const item = getCurrentCase();
       if (!item) return;
+
+      const previewEl = document.getElementById('option-a-preview');
+      if (previewEl && Array.isArray(item.medicalEntries)) {
+        previewEl.querySelectorAll('[data-medical-file]').forEach(el => {
+          const fname = el.getAttribute('data-medical-file');
+          const entry = item.medicalEntries.find(e => e.fileName === fname);
+          if (entry) {
+            entry.summary = el.value.trim();
+            entry.editedManually = true;
+          }
+        });
+      }
+
       const raw = (document.getElementById('medical-raw-input').value || '').trim();
       item.medicalRaw = raw;
 
@@ -1583,44 +1864,68 @@
           dateStr,
           ts,
           title: 'Pièce médicale',
-          summary: raw.replace(/\s+/g, ' ').trim()
+          summary: raw.replace(/\s+/g, ' ').trim(),
+          editedManually: true
         });
       }
 
       entries.sort((a, b) => (a.ts || Number.MAX_SAFE_INTEGER) - (b.ts || Number.MAX_SAFE_INTEGER));
+      item.medicalEntries = entries;
 
       const formatted = entries.map((entry, index) =>
-        `• Pièce n° ${index + 1} – ${entry.dateStr} – ${entry.title} : ${entry.summary}`
+        `• Pièce n° ${index + 1} – ${entry.dateStr} – ${entry.title} : ${(entry.summary || '').trim()}`
       );
 
       item.optionALines = formatted;
       await persistCaseToCloud(item);
-      renderOptionAPreview(formatted);
-      showToast(`${formatted.length} pièce(s) triée(s) en Option A`);
+      renderOptionAPreview(entries);
+      showToast(`${formatted.length} pièce(s) prête(s) en Option A`);
     };
 
-    function renderOptionAPreview(lines) {
+    function renderOptionAPreview(entriesOrLines) {
       const el = document.getElementById('option-a-preview');
       if (!el) return;
-      if (!lines || !lines.length) {
+
+      const item = getCurrentCase();
+      const entries = Array.isArray(item && item.medicalEntries) && item.medicalEntries.length > 0
+        ? item.medicalEntries
+        : [];
+
+      if (entries.length === 0) {
+        if (Array.isArray(entriesOrLines) && entriesOrLines.length > 0) {
+          el.innerHTML = entriesOrLines.map(line => `<div class="text-xs">${escapeHtml(line)}</div>`).join('');
+          return;
+        }
         el.innerHTML = `<p class="text-xs text-slate-400">Aperçu Option A : déposez vos PDF médicaux (1 PDF = 1 pièce) ou saisissez vos notes puis cliquez sur « Trier & générer Option A ».</p>`;
         return;
       }
-      el.innerHTML = lines.map(line => {
-        const m = line.match(/^(• Pièce n° \d+ – [^–]+ – [^\:]+)(\s*:\s*)(.*)$/);
-        if (m) {
-          return `<div><strong>${escapeHtml(m[1])}</strong>${escapeHtml(m[2])}${escapeHtml(m[3])}</div>`;
-        }
-        return `<div>${escapeHtml(line)}</div>`;
+
+      const sorted = [...entries].sort((a, b) => (a.ts || Number.MAX_SAFE_INTEGER) - (b.ts || Number.MAX_SAFE_INTEGER));
+
+      el.innerHTML = sorted.map((entry, index) => {
+        const safeFileAttr = escapeHtml(entry.fileName);
+        const safeFileJs = escapeHtml(entry.fileName).replace(/'/g, "\\'");
+        return `
+          <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-900">
+              <span class="truncate">Pièce n° ${index + 1} – ${escapeHtml(entry.dateStr)} – ${escapeHtml(entry.title)}</span>
+              <span class="text-[11px] font-normal text-slate-500 shrink-0">Modifiable avant injection</span>
+            </div>
+            <textarea
+              rows="4"
+              data-medical-file="${safeFileAttr}"
+              oninput="updateMedicalEntrySummary('${safeFileJs}', this.value)"
+              class="w-full rounded border border-slate-200 bg-slate-50 focus:bg-white p-2 text-xs text-slate-800 focus:ring-2 focus:ring-amber-500 outline-none resize-y"
+            >${escapeHtml(entry.summary || '')}</textarea>
+          </div>
+        `;
       }).join('');
     }
 
     window.injectMedicalIntoReport = async function() {
       const item = getCurrentCase();
       if (!item) return;
-      if (!item.optionALines || !item.optionALines.length) {
-        await window.generateOptionAChronology();
-      }
+      await window.generateOptionAChronology();
       const medBlock = (item.optionALines || []).join('\n');
       if (!medBlock) return showToast('Aucune pièce médicale à injecter');
       const textarea = document.getElementById('report-body');
@@ -1631,7 +1936,7 @@
       }
       item.reportBody = textarea.value;
       await persistCaseToCloud(item);
-      showToast('Chronologie médicale Option A injectée');
+      showToast('Version éditée de la chronologie médicale injectée');
     };
 
     window.updateWordFont = function() {
@@ -1653,7 +1958,7 @@
       const htmlParagraphs = text.split(/\n/).map(line => {
         const trimmed = line.trim();
         if (!trimmed) return '<p><br></p>';
-        const optionAMatch = trimmed.match(/^(•\s*Pièce n° \d+ – [^–]+ – [^\:]+)(\s*:\s*)(.*)$/);
+        const optionAMatch = trimmed.match(/^(•\s*Pièce (?:admin )?n° \d+ – [^–]+ – [^\:]+)(\s*:\s*)(.*)$/);
         if (optionAMatch) {
           return `<p style="font-family:${fontFamily};font-size:11pt;margin:4pt 0;"><strong>${escapeHtml(optionAMatch[1])}</strong>${escapeHtml(optionAMatch[2])}${escapeHtml(optionAMatch[3])}</p>`;
         }
