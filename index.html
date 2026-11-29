@@ -354,6 +354,9 @@
             <h2 class="text-base font-bold text-slate-900">Corps de l'Expertise (Word)</h2>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="openReportFullscreen()" title="Afficher le corps du rapport en pleine page" class="bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">
+              ⤢ Plein écran
+            </button>
             <select id="quick-snippet-select" onchange="insertQuickSnippet(this.value); this.value='';" class="border border-indigo-200 bg-indigo-50 text-indigo-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold max-w-[230px]">
               <option value="">+ Insérer trame / doc...</option>
             </select>
@@ -406,31 +409,34 @@
     <div id="template-items-container" class="space-y-4"></div>
   </main>
 
-  <!-- MODALE PLEINE PAGE POUR ÉDITER UNE PIÈCE -->
-  <div id="piece-fullscreen-modal" onclick="if(event.target === this) closePieceFullscreen()" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-2 sm:p-5">
+  <!-- MODALE PLEINE PAGE POUR ÉDITER UNE PIÈCE OU LE CORPS DU RAPPORT -->
+  <div id="piece-fullscreen-modal" onclick="if(event.target === this) cancelPieceFullscreen()" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-2 sm:p-5">
     <div class="bg-white rounded-2xl w-full max-w-6xl h-[92vh] flex flex-col shadow-2xl border border-slate-300 overflow-hidden">
       <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div class="min-w-0 flex-1">
           <span id="fs-piece-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-600 text-white mb-1">Pièce</span>
           <h3 id="fs-piece-title" class="text-sm sm:text-base font-bold text-white truncate">Édition pleine page</h3>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
           <span id="fs-piece-stats" class="text-xs text-slate-300 hidden sm:inline">0 caractère</span>
           <button type="button" onclick="clearFullscreenPieceText()" class="bg-slate-800 hover:bg-red-700 text-slate-200 hover:text-white border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
             Vider le texte
           </button>
-          <button type="button" onclick="closePieceFullscreen()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition">
-            ✓ Valider & Fermer (Échap)
+          <button type="button" onclick="cancelPieceFullscreen()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
+            Annuler sans enregistrer
+          </button>
+          <button type="button" onclick="confirmPieceFullscreen()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition">
+            ✓ Valider & Fermer
           </button>
         </div>
       </div>
       <div class="px-5 py-2 bg-slate-100 border-b border-slate-200 text-xs text-slate-600 flex items-center justify-between shrink-0">
-        <span>Sélectionnez et supprimez librement les passages inutiles. Vos modifications sont enregistrées automatiquement.</span>
+        <span>Modifiez librement le texte. Cliquez sur <strong>Annuler sans enregistrer</strong> (ou <strong>Échap</strong>) pour abandonner vos changements, ou sur <strong>Valider & Fermer</strong> pour enregistrer.</span>
       </div>
       <textarea
         id="fs-piece-textarea"
         oninput="handleFullscreenPieceInput(this.value)"
-        placeholder="Contenu de la pièce..."
+        placeholder="Contenu..."
         class="flex-1 w-full p-5 sm:p-6 text-sm sm:text-base leading-relaxed text-slate-900 bg-white focus:outline-none resize-none font-sans"
       ></textarea>
     </div>
@@ -637,7 +643,7 @@ V. CONCLUSIONS
       if (e.key === 'Escape') {
         const fsModal = document.getElementById('piece-fullscreen-modal');
         if (fsModal && !fsModal.classList.contains('hidden')) {
-          window.closePieceFullscreen();
+          window.cancelPieceFullscreen();
         }
       }
     });
@@ -702,6 +708,65 @@ V. CONCLUSIONS
       statsEl.textContent = `${words} mot${words > 1 ? 's' : ''} • ${len} car.`;
     }
 
+    function applyPieceTextToStateAndUi(zone, fileName, textValue) {
+      if (zone === 'report') {
+        const reportEl = document.getElementById('report-body');
+        const item = getCurrentCase();
+        if (reportEl) reportEl.value = textValue;
+        if (item) {
+          item.reportBody = textValue;
+          item.updatedAt = new Date().toLocaleDateString('fr-FR');
+          item.updatedAtTimestamp = Date.now();
+        }
+        return;
+      }
+
+      if (zone === 'mission' || zone === 'admin') {
+        window.updateZoneEntryText(zone, fileName, textValue);
+        const containerId = zone === 'mission' ? 'mission-entries-preview' : 'admin-entries-preview';
+        const container = document.getElementById(containerId);
+        if (container) {
+          container.querySelectorAll('[data-zone-file]').forEach(el => {
+            if (el.getAttribute('data-zone-file') === fileName) {
+              el.value = textValue;
+            }
+          });
+        }
+      } else if (zone === 'medical') {
+        window.updateMedicalEntrySummary(fileName, textValue);
+        const container = document.getElementById('option-a-preview');
+        if (container) {
+          container.querySelectorAll('[data-medical-file]').forEach(el => {
+            if (el.getAttribute('data-medical-file') === fileName) {
+              el.value = textValue;
+            }
+          });
+        }
+      }
+    }
+
+    window.openReportFullscreen = function() {
+      const item = getCurrentCase();
+      if (!item) return;
+      const reportEl = document.getElementById('report-body');
+      const currentText = reportEl ? reportEl.value : (item.reportBody || '');
+
+      clearTimeout(saveDebounceTimer);
+      state.fullscreenTarget = { zone: 'report', fileName: '__report_body__', initialText: currentText };
+
+      const badgeEl = document.getElementById('fs-piece-badge');
+      badgeEl.textContent = '04 • Corps du rapport';
+      badgeEl.className = 'inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-600 text-white mb-1';
+      document.getElementById('fs-piece-title').textContent = `Corps de l'expertise — ${item.title || 'Dossier'}`;
+
+      const fsTextarea = document.getElementById('fs-piece-textarea');
+      fsTextarea.value = currentText;
+      updateFullscreenStats(currentText);
+
+      document.getElementById('piece-fullscreen-modal').classList.remove('hidden');
+      setTimeout(() => fsTextarea.focus(), 30);
+    };
+
     window.openPieceFullscreen = function(zone, fileName) {
       const item = getCurrentCase();
       if (!item) return;
@@ -740,7 +805,8 @@ V. CONCLUSIONS
         currentText = entry.summary || '';
       }
 
-      state.fullscreenTarget = { zone, fileName };
+      clearTimeout(saveDebounceTimer);
+      state.fullscreenTarget = { zone, fileName, initialText: currentText };
 
       const badgeEl = document.getElementById('fs-piece-badge');
       badgeEl.textContent = badgeLabel;
@@ -760,27 +826,16 @@ V. CONCLUSIONS
       const { zone, fileName } = state.fullscreenTarget;
       updateFullscreenStats(newText);
 
-      if (zone === 'mission' || zone === 'admin') {
-        window.updateZoneEntryText(zone, fileName, newText);
-        const containerId = zone === 'mission' ? 'mission-entries-preview' : 'admin-entries-preview';
-        const container = document.getElementById(containerId);
-        if (container) {
-          container.querySelectorAll('[data-zone-file]').forEach(el => {
-            if (el.getAttribute('data-zone-file') === fileName) {
-              el.value = newText;
-            }
-          });
-        }
+      const item = getCurrentCase();
+      if (!item) return;
+      if (zone === 'report') {
+        item.reportBody = newText;
+      } else if (zone === 'mission' || zone === 'admin') {
+        const entry = (zone === 'mission' ? item.missionEntries : item.adminEntries)?.find(e => e.fileName === fileName);
+        if (entry) entry.text = newText;
       } else if (zone === 'medical') {
-        window.updateMedicalEntrySummary(fileName, newText);
-        const container = document.getElementById('option-a-preview');
-        if (container) {
-          container.querySelectorAll('[data-medical-file]').forEach(el => {
-            if (el.getAttribute('data-medical-file') === fileName) {
-              el.value = newText;
-            }
-          });
-        }
+        const entry = item.medicalEntries?.find(e => e.fileName === fileName);
+        if (entry) entry.summary = newText;
       }
     };
 
@@ -792,10 +847,36 @@ V. CONCLUSIONS
       fsTextarea.focus();
     };
 
-    window.closePieceFullscreen = function() {
-      document.getElementById('piece-fullscreen-modal').classList.add('hidden');
+    window.confirmPieceFullscreen = async function() {
+      if (!state.fullscreenTarget) return;
+      const { zone, fileName } = state.fullscreenTarget;
+      const finalText = document.getElementById('fs-piece-textarea').value;
+      applyPieceTextToStateAndUi(zone, fileName, finalText);
+      const item = getCurrentCase();
       state.fullscreenTarget = null;
+      document.getElementById('piece-fullscreen-modal').classList.add('hidden');
+      if (item) {
+        clearTimeout(saveDebounceTimer);
+        await persistCaseToCloud(item);
+      }
+      showToast('Modifications enregistrées');
     };
+
+    window.cancelPieceFullscreen = function() {
+      if (!state.fullscreenTarget) {
+        document.getElementById('piece-fullscreen-modal').classList.add('hidden');
+        return;
+      }
+      const { zone, fileName, initialText } = state.fullscreenTarget;
+      clearTimeout(saveDebounceTimer);
+      applyPieceTextToStateAndUi(zone, fileName, initialText);
+      clearTimeout(saveDebounceTimer);
+      state.fullscreenTarget = null;
+      document.getElementById('piece-fullscreen-modal').classList.add('hidden');
+      showToast('Modifications annulées');
+    };
+
+    window.closePieceFullscreen = window.cancelPieceFullscreen;
 
     function loadLocalCache() {
       try {
