@@ -42,10 +42,11 @@
       width: 100%;
       margin: 0.65rem 0;
       table-layout: auto;
+      border: 1px solid #64748b;
     }
     .rich-doc-editor td,
     .rich-doc-editor th {
-      border: 1px solid #94a3b8;
+      border: 1px solid #64748b;
       padding: 6px 8px;
       vertical-align: top;
       min-width: 48px;
@@ -733,15 +734,22 @@ V. CONCLUSIONS
     }
 
     function sanitizeWordHtml(rawHtml) {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(String(rawHtml || ''), 'text/html');
+      let htmlStr = String(rawHtml || '');
 
-      doc.querySelectorAll('script, style, meta, link, xml, title, head, o\\:p').forEach(el => {
-        if (el.tagName && el.tagName.toLowerCase() === 'o:p') {
-          el.replaceWith(...el.childNodes);
-        } else {
-          el.remove();
-        }
+      htmlStr = htmlStr
+        .replace(/<w:tbl\b[^>]*>/gi, '<table>')
+        .replace(/<\/w:tbl>/gi, '</table>')
+        .replace(/<w:tr\b[^>]*>/gi, '<tr>')
+        .replace(/<\/w:tr>/gi, '</tr>')
+        .replace(/<w:tc\b[^>]*>/gi, '<td>')
+        .replace(/<\/w:tc>/gi, '</td>');
+
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(htmlStr, 'text/html');
+
+      doc.querySelectorAll('script, style, meta, link, xml, title, head').forEach(el => el.remove());
+      doc.querySelectorAll('o\\:p, w\\:p, w\\:r, w\\:t').forEach(el => {
+        el.replaceWith(...el.childNodes);
       });
 
       const allowedTags = new Set([
@@ -786,8 +794,9 @@ V. CONCLUSIONS
           node.style.borderCollapse = 'collapse';
           node.style.width = '100%';
           node.style.margin = '8px 0';
+          node.style.border = '1px solid #64748b';
         } else if (tag === 'TD' || tag === 'TH') {
-          node.style.border = '1px solid #94a3b8';
+          node.style.border = '1px solid #64748b';
           node.style.padding = '6px 8px';
           node.style.verticalAlign = 'top';
         }
@@ -798,29 +807,32 @@ V. CONCLUSIONS
     }
 
     function insertHtmlAtSelection(containerEl, htmlToInsert) {
+      if (!containerEl || !htmlToInsert) return;
       containerEl.focus();
       const sel = window.getSelection();
-      if (sel && sel.rangeCount > 0 && containerEl.contains(sel.anchorNode)) {
+      if (sel && sel.rangeCount > 0) {
         const range = sel.getRangeAt(0);
-        range.deleteContents();
-        const temp = document.createElement('div');
-        temp.innerHTML = htmlToInsert;
-        const frag = document.createDocumentFragment();
-        let lastNode = null;
-        while (temp.firstChild) {
-          lastNode = frag.appendChild(temp.firstChild);
+        if (containerEl.contains(range.commonAncestorContainer)) {
+          range.deleteContents();
+          const temp = document.createElement('div');
+          temp.innerHTML = htmlToInsert;
+          const frag = document.createDocumentFragment();
+          let lastNode = null;
+          while (temp.firstChild) {
+            lastNode = frag.appendChild(temp.firstChild);
+          }
+          range.insertNode(frag);
+          if (lastNode) {
+            const newRange = document.createRange();
+            newRange.setStartAfter(lastNode);
+            newRange.collapse(true);
+            sel.removeAllRanges();
+            sel.addRange(newRange);
+          }
+          return;
         }
-        range.insertNode(frag);
-        if (lastNode) {
-          const newRange = document.createRange();
-          newRange.setStartAfter(lastNode);
-          newRange.collapse(true);
-          sel.removeAllRanges();
-          sel.addRange(newRange);
-        }
-      } else {
-        containerEl.innerHTML += htmlToInsert;
       }
+      containerEl.insertAdjacentHTML('beforeend', htmlToInsert);
     }
 
     window.handleRichPaste = function(event, contextType, templateIndex) {
@@ -833,6 +845,7 @@ V. CONCLUSIONS
         insertHtmlAtSelection(event.currentTarget, cleaned);
         if (contextType === 'template' && typeof templateIndex === 'number') {
           window.handleTemplateRichInput(templateIndex, event.currentTarget);
+          showToast(cleaned.includes('<table') ? 'Tableau Word collé et modifiable' : 'Contenu Word collé');
         } else if (contextType === 'report') {
           window.handleReportBodyInput();
         } else if (contextType === 'fullscreen') {
