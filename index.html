@@ -406,6 +406,36 @@
     <div id="template-items-container" class="space-y-4"></div>
   </main>
 
+  <!-- MODALE PLEINE PAGE POUR ÉDITER UNE PIÈCE -->
+  <div id="piece-fullscreen-modal" onclick="if(event.target === this) closePieceFullscreen()" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-2 sm:p-5">
+    <div class="bg-white rounded-2xl w-full max-w-6xl h-[92vh] flex flex-col shadow-2xl border border-slate-300 overflow-hidden">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0 flex-1">
+          <span id="fs-piece-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-600 text-white mb-1">Pièce</span>
+          <h3 id="fs-piece-title" class="text-sm sm:text-base font-bold text-white truncate">Édition pleine page</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="fs-piece-stats" class="text-xs text-slate-300 hidden sm:inline">0 caractère</span>
+          <button type="button" onclick="clearFullscreenPieceText()" class="bg-slate-800 hover:bg-red-700 text-slate-200 hover:text-white border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+            Vider le texte
+          </button>
+          <button type="button" onclick="closePieceFullscreen()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition">
+            ✓ Valider & Fermer (Échap)
+          </button>
+        </div>
+      </div>
+      <div class="px-5 py-2 bg-slate-100 border-b border-slate-200 text-xs text-slate-600 flex items-center justify-between shrink-0">
+        <span>Sélectionnez et supprimez librement les passages inutiles. Vos modifications sont enregistrées automatiquement.</span>
+      </div>
+      <textarea
+        id="fs-piece-textarea"
+        oninput="handleFullscreenPieceInput(this.value)"
+        placeholder="Contenu de la pièce..."
+        class="flex-1 w-full p-5 sm:p-6 text-sm sm:text-base leading-relaxed text-slate-900 bg-white focus:outline-none resize-none font-sans"
+      ></textarea>
+    </div>
+  </div>
+
   <!-- MODALE AUTHENTIFICATION FIREBASE -->
   <div id="auth-modal" class="hidden fixed inset-0 bg-slate-950/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
@@ -596,10 +626,20 @@ V. CONCLUSIONS
       user: null,
       unsubscribeCases: null,
       templateItems: JSON.parse(JSON.stringify(DEFAULT_TEMPLATE_ITEMS)),
-      templateFilter: 'ALL'
+      templateFilter: 'ALL',
+      fullscreenTarget: null
     };
 
     let saveDebounceTimer = null;
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const fsModal = document.getElementById('piece-fullscreen-modal');
+        if (fsModal && !fsModal.classList.contains('hidden')) {
+          window.closePieceFullscreen();
+        }
+      }
+    });
 
     window.addEventListener('dragover', (e) => e.preventDefault());
     window.addEventListener('drop', (e) => e.preventDefault());
@@ -652,6 +692,109 @@ V. CONCLUSIONS
     function escapeRegExp(str) {
       return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }
+
+    function updateFullscreenStats(text) {
+      const statsEl = document.getElementById('fs-piece-stats');
+      if (!statsEl) return;
+      const len = (text || '').length;
+      const words = (text || '').trim() ? (text || '').trim().split(/\s+/).length : 0;
+      statsEl.textContent = `${words} mot${words > 1 ? 's' : ''} • ${len} car.`;
+    }
+
+    window.openPieceFullscreen = function(zone, fileName) {
+      const item = getCurrentCase();
+      if (!item) return;
+      ensureZoneEntriesBackwardsCompat(item);
+
+      let entry = null;
+      let badgeLabel = '';
+      let badgeClass = '';
+      let headerTitle = '';
+      let currentText = '';
+
+      if (zone === 'mission') {
+        const idx = (item.missionEntries || []).findIndex(e => e.fileName === fileName);
+        entry = idx >= 0 ? item.missionEntries[idx] : null;
+        if (!entry) return;
+        badgeLabel = '01 • La Mission';
+        badgeClass = 'inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-600 text-white mb-1';
+        headerTitle = `Pièce mission n° ${idx + 1} – ${entry.title || entry.fileName}`;
+        currentText = entry.text || '';
+      } else if (zone === 'admin') {
+        const idx = (item.adminEntries || []).findIndex(e => e.fileName === fileName);
+        entry = idx >= 0 ? item.adminEntries[idx] : null;
+        if (!entry) return;
+        badgeLabel = '02 • Document Administratif';
+        badgeClass = 'inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-600 text-white mb-1';
+        headerTitle = `Pièce admin n° ${idx + 1}${entry.dateStr ? ' – ' + entry.dateStr : ''} – ${entry.title || entry.fileName}`;
+        currentText = entry.text || '';
+      } else if (zone === 'medical') {
+        const sorted = [...(item.medicalEntries || [])].sort((a, b) => (a.ts || Number.MAX_SAFE_INTEGER) - (b.ts || Number.MAX_SAFE_INTEGER));
+        const idx = sorted.findIndex(e => e.fileName === fileName);
+        entry = idx >= 0 ? sorted[idx] : null;
+        if (!entry) return;
+        badgeLabel = '03 • Document Médical (Option A)';
+        badgeClass = 'inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-600 text-white mb-1';
+        headerTitle = `Pièce n° ${idx + 1} – ${entry.dateStr || 'Date à préciser'} – ${entry.title || entry.fileName}`;
+        currentText = entry.summary || '';
+      }
+
+      state.fullscreenTarget = { zone, fileName };
+
+      const badgeEl = document.getElementById('fs-piece-badge');
+      badgeEl.textContent = badgeLabel;
+      badgeEl.className = badgeClass;
+      document.getElementById('fs-piece-title').textContent = headerTitle;
+
+      const fsTextarea = document.getElementById('fs-piece-textarea');
+      fsTextarea.value = currentText;
+      updateFullscreenStats(currentText);
+
+      document.getElementById('piece-fullscreen-modal').classList.remove('hidden');
+      setTimeout(() => fsTextarea.focus(), 30);
+    };
+
+    window.handleFullscreenPieceInput = function(newText) {
+      if (!state.fullscreenTarget) return;
+      const { zone, fileName } = state.fullscreenTarget;
+      updateFullscreenStats(newText);
+
+      if (zone === 'mission' || zone === 'admin') {
+        window.updateZoneEntryText(zone, fileName, newText);
+        const containerId = zone === 'mission' ? 'mission-entries-preview' : 'admin-entries-preview';
+        const container = document.getElementById(containerId);
+        if (container) {
+          container.querySelectorAll('[data-zone-file]').forEach(el => {
+            if (el.getAttribute('data-zone-file') === fileName) {
+              el.value = newText;
+            }
+          });
+        }
+      } else if (zone === 'medical') {
+        window.updateMedicalEntrySummary(fileName, newText);
+        const container = document.getElementById('option-a-preview');
+        if (container) {
+          container.querySelectorAll('[data-medical-file]').forEach(el => {
+            if (el.getAttribute('data-medical-file') === fileName) {
+              el.value = newText;
+            }
+          });
+        }
+      }
+    };
+
+    window.clearFullscreenPieceText = function() {
+      const fsTextarea = document.getElementById('fs-piece-textarea');
+      if (!fsTextarea) return;
+      fsTextarea.value = '';
+      window.handleFullscreenPieceInput('');
+      fsTextarea.focus();
+    };
+
+    window.closePieceFullscreen = function() {
+      document.getElementById('piece-fullscreen-modal').classList.add('hidden');
+      state.fullscreenTarget = null;
+    };
 
     function loadLocalCache() {
       try {
@@ -1394,9 +1537,12 @@ V. CONCLUSIONS
 
       const entries = zone === 'mission' ? (item.missionEntries || []) : (item.adminEntries || []);
       const ringColor = zone === 'mission' ? 'focus:ring-blue-500' : 'focus:ring-emerald-500';
+      const btnAccent = zone === 'mission'
+        ? 'text-blue-700 bg-blue-50 hover:bg-blue-100 border-blue-200'
+        : 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border-emerald-200';
       const emptyLabel = zone === 'mission'
-        ? "Pièces de mission modifiables : déposez un document ci-dessus pour pouvoir élaguer son contenu avant extraction."
-        : "Pièces administratives modifiables : déposez un document ci-dessus pour pouvoir supprimer les passages superflus avant insertion.";
+        ? "Pièces de mission modifiables : déposez un document ci-dessus, puis double-cliquez sur une pièce pour l'afficher en pleine page."
+        : "Pièces administratives modifiables : déposez un document ci-dessus, puis double-cliquez sur une pièce pour l'afficher en pleine page.";
 
       if (!entries.length) {
         el.innerHTML = `<p class="text-xs text-slate-400">${emptyLabel}</p>`;
@@ -1411,12 +1557,19 @@ V. CONCLUSIONS
           <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1.5">
             <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-900">
               <span class="truncate">Pièce ${zone === 'mission' ? 'mission' : 'admin'} n° ${idx + 1}${dateBadge} – ${escapeHtml(entry.title || entry.fileName)}</span>
-              <span class="text-[11px] font-normal text-slate-500 shrink-0">Modifiable</span>
+              <button
+                type="button"
+                onclick="openPieceFullscreen('${zone}', '${safeFileJs}')"
+                title="Afficher cette pièce en pleine page"
+                class="shrink-0 px-2 py-0.5 rounded border text-[11px] font-semibold transition ${btnAccent}"
+              >⤢ Plein écran</button>
             </div>
             <textarea
               rows="3"
               data-zone-file="${safeFileAttr}"
+              ondblclick="openPieceFullscreen('${zone}', '${safeFileJs}')"
               oninput="updateZoneEntryText('${zone}', '${safeFileJs}', this.value)"
+              title="Double-cliquez pour afficher toute la pièce en pleine page"
               class="w-full rounded border border-slate-200 bg-slate-50 focus:bg-white p-2 text-xs text-slate-800 focus:ring-2 ${ringColor} outline-none resize-y"
             >${escapeHtml(entry.text || '')}</textarea>
           </div>
@@ -1896,7 +2049,7 @@ V. CONCLUSIONS
           el.innerHTML = entriesOrLines.map(line => `<div class="text-xs">${escapeHtml(line)}</div>`).join('');
           return;
         }
-        el.innerHTML = `<p class="text-xs text-slate-400">Aperçu Option A : déposez vos PDF médicaux (1 PDF = 1 pièce) ou saisissez vos notes puis cliquez sur « Trier & générer Option A ».</p>`;
+        el.innerHTML = `<p class="text-xs text-slate-400">Aperçu Option A : déposez vos PDF médicaux (1 PDF = 1 pièce), puis double-cliquez sur une pièce pour l'afficher en pleine page.</p>`;
         return;
       }
 
@@ -1909,12 +2062,19 @@ V. CONCLUSIONS
           <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1.5">
             <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-900">
               <span class="truncate">Pièce n° ${index + 1} – ${escapeHtml(entry.dateStr)} – ${escapeHtml(entry.title)}</span>
-              <span class="text-[11px] font-normal text-slate-500 shrink-0">Modifiable avant injection</span>
+              <button
+                type="button"
+                onclick="openPieceFullscreen('medical', '${safeFileJs}')"
+                title="Afficher cette pièce en pleine page"
+                class="shrink-0 px-2 py-0.5 rounded border text-[11px] font-semibold transition text-amber-800 bg-amber-50 hover:bg-amber-100 border-amber-200"
+              >⤢ Plein écran</button>
             </div>
             <textarea
               rows="4"
               data-medical-file="${safeFileAttr}"
+              ondblclick="openPieceFullscreen('medical', '${safeFileJs}')"
               oninput="updateMedicalEntrySummary('${safeFileJs}', this.value)"
+              title="Double-cliquez pour afficher toute la pièce en pleine page"
               class="w-full rounded border border-slate-200 bg-slate-50 focus:bg-white p-2 text-xs text-slate-800 focus:ring-2 focus:ring-amber-500 outline-none resize-y"
             >${escapeHtml(entry.summary || '')}</textarea>
           </div>
