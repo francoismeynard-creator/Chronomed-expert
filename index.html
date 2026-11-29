@@ -520,6 +520,7 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    const TEMPLATES_DOC_ID = 'config_default_templates_v16';
     const LOCAL_FALLBACK_KEY = 'chronomed_expert_local_cache_v16';
     const LOCAL_TEMPLATES_KEY = 'chronomed_expert_template_items_v16';
 
@@ -858,7 +859,7 @@ V. CONCLUSIONS
 
       if (state.user) {
         try {
-          await setDoc(doc(db, 'shared_cases', '__default_templates_v16__'), {
+          await setDoc(doc(db, 'shared_cases', TEMPLATES_DOC_ID), {
             isConfigDoc: true,
             templateItems: state.templateItems,
             updatedAtTimestamp: Date.now(),
@@ -901,9 +902,10 @@ V. CONCLUSIONS
           const remoteCases = [];
           snapshot.forEach((docSnap) => {
             const data = docSnap.data();
-            if (docSnap.id.startsWith('__default_templates_') || data.isConfigDoc) {
+            if (docSnap.id === TEMPLATES_DOC_ID || docSnap.id.startsWith('config_default_templates_') || data.isConfigDoc) {
               if (Array.isArray(data.templateItems) && data.templateItems.length > 0) {
                 state.templateItems = data.templateItems;
+                saveLocalCache();
                 updateHomeTemplatesBadge();
                 if (!document.getElementById('view-templates').classList.contains('hidden')) {
                   renderTemplatesLibrary();
@@ -1132,6 +1134,7 @@ V. CONCLUSIONS
         role: 'snippet',
         content: ''
       });
+      saveLocalCache();
       renderTemplatesLibrary();
       updateHomeTemplatesBadge();
     };
@@ -1139,10 +1142,12 @@ V. CONCLUSIONS
     window.updateTemplateItem = function(index, field, value) {
       if (!state.templateItems[index]) return;
       state.templateItems[index][field] = value;
+      saveLocalCache();
     };
 
     window.deleteTemplateItem = function(index) {
       state.templateItems.splice(index, 1);
+      saveLocalCache();
       renderTemplatesLibrary();
       updateHomeTemplatesBadge();
     };
