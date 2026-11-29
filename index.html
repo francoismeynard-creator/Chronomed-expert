@@ -22,6 +22,49 @@
       border-color: #2563eb !important;
       background-color: #eff6ff !important;
     }
+    .rich-doc-editor {
+      overflow-y: auto;
+      white-space: normal;
+      word-break: break-word;
+    }
+    .rich-doc-editor:empty::before {
+      content: attr(data-placeholder);
+      color: #94a3b8;
+      pointer-events: none;
+    }
+    .rich-doc-editor p,
+    .rich-doc-editor div {
+      margin: 0 0 0.25rem 0;
+      min-height: 1.25em;
+    }
+    .rich-doc-editor table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 0.65rem 0;
+      table-layout: auto;
+    }
+    .rich-doc-editor td,
+    .rich-doc-editor th {
+      border: 1px solid #94a3b8;
+      padding: 6px 8px;
+      vertical-align: top;
+      min-width: 48px;
+      background-color: #ffffff;
+    }
+    .rich-doc-editor th {
+      background-color: #f1f5f9;
+      font-weight: 700;
+    }
+    .rich-doc-editor ul {
+      list-style-type: disc;
+      padding-left: 1.5rem;
+      margin: 0.35rem 0;
+    }
+    .rich-doc-editor ol {
+      list-style-type: decimal;
+      padding-left: 1.5rem;
+      margin: 0.35rem 0;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -175,7 +218,7 @@
       <div class="flex flex-wrap items-center gap-2.5">
         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">05 • Trames</span>
         <h2 class="text-sm font-bold text-white">Documents & Trames par défaut</h2>
-        <span class="text-xs text-slate-300">— Modèles et blocs insérables par type d'expertise</span>
+        <span class="text-xs text-slate-300">— Modèles avec tableaux modifiables par type d'expertise</span>
         <span id="templates-badge-count" class="text-[11px] text-indigo-300 font-medium"></span>
       </div>
       <button type="button" onclick="openTemplatesLibrary()" class="shrink-0 inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
@@ -374,7 +417,15 @@
           </div>
         </div>
 
-        <textarea id="report-body" rows="16" oninput="updateCurrentCaseField('reportBody', this.value)" class="w-full rounded-xl border border-slate-300 p-3.5 text-sm leading-relaxed word-preview-sans focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none resize-y flex-1"></textarea>
+        <div
+          id="report-body"
+          contenteditable="true"
+          data-placeholder="Rédigez ou collez ici le corps de votre rapport (tableaux Word conservés et modifiables)..."
+          ondblclick="if(event.target === this) openReportFullscreen()"
+          oninput="handleReportBodyInput()"
+          onpaste="handleRichPaste(event, 'report')"
+          class="rich-doc-editor w-full min-h-[380px] max-h-[650px] rounded-xl border border-slate-300 p-3.5 text-sm leading-relaxed word-preview-sans focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none flex-1 bg-white"
+        ></div>
       </section>
 
     </div>
@@ -385,7 +436,7 @@
     <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold text-slate-900">Documents & Trames par défaut</h1>
-        <p class="text-slate-600 text-xs mt-1">Créez autant de trames ou de documents que vous le souhaitez et choisissez pour chacun son type d'expertise et son usage.</p>
+        <p class="text-slate-600 text-xs mt-1">Collez directement votre fichier Word (.doc / .docx) dans la zone ci-dessous : les tableaux sont conservés et modifiables cellule par cellule.</p>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
         <button type="button" onclick="addTemplateItem()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-semibold transition">
@@ -418,7 +469,7 @@
           <h3 id="fs-piece-title" class="text-sm sm:text-base font-bold text-white truncate">Édition pleine page</h3>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
-          <span id="fs-piece-stats" class="text-xs text-slate-300 hidden sm:inline">0 caractère</span>
+          <span id="fs-piece-stats" class="text-xs text-slate-300 hidden sm:inline">0 mot</span>
           <button type="button" onclick="clearFullscreenPieceText()" class="bg-slate-800 hover:bg-red-700 text-slate-200 hover:text-white border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
             Vider le texte
           </button>
@@ -431,7 +482,7 @@
         </div>
       </div>
       <div class="px-5 py-2 bg-slate-100 border-b border-slate-200 text-xs text-slate-600 flex items-center justify-between shrink-0">
-        <span>Modifiez librement le texte. Cliquez sur <strong>Annuler sans enregistrer</strong> (ou <strong>Échap</strong>) pour abandonner vos changements, ou sur <strong>Valider & Fermer</strong> pour enregistrer.</span>
+        <span>Modifiez librement le texte et les tableaux. Cliquez sur <strong>Annuler sans enregistrer</strong> (ou <strong>Échap</strong>) pour abandonner vos changements, ou sur <strong>Valider & Fermer</strong> pour enregistrer.</span>
       </div>
       <textarea
         id="fs-piece-textarea"
@@ -439,6 +490,14 @@
         placeholder="Contenu..."
         class="flex-1 w-full p-5 sm:p-6 text-sm sm:text-base leading-relaxed text-slate-900 bg-white focus:outline-none resize-none font-sans"
       ></textarea>
+      <div
+        id="fs-piece-rich"
+        contenteditable="true"
+        data-placeholder="Contenu du rapport (tableaux modifiables)..."
+        oninput="handleFullscreenRichInput()"
+        onpaste="handleRichPaste(event, 'fullscreen')"
+        class="hidden rich-doc-editor flex-1 w-full p-5 sm:p-6 text-sm sm:text-base leading-relaxed text-slate-900 bg-white focus:outline-none word-preview-sans"
+      ></div>
     </div>
   </div>
 
@@ -639,6 +698,149 @@ V. CONCLUSIONS
 
     let saveDebounceTimer = null;
 
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeRegExp(str) {
+      return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function plainTextToHtml(text) {
+      const raw = String(text || '');
+      if (!raw) return '';
+      return raw
+        .split(/\r?\n/)
+        .map(line => line.trim() === '' ? '<p><br></p>' : `<p>${escapeHtml(line)}</p>`)
+        .join('');
+    }
+
+    function getRichHtmlFromPlainOrHtml(plainText, htmlText) {
+      if (typeof htmlText === 'string' && htmlText.trim() !== '') {
+        return htmlText;
+      }
+      return plainTextToHtml(plainText || '');
+    }
+
+    function extractPlainTextFromHtml(html) {
+      const div = document.createElement('div');
+      div.innerHTML = String(html || '');
+      return (div.innerText || div.textContent || '').replace(/\u00a0/g, ' ').trim();
+    }
+
+    function sanitizeWordHtml(rawHtml) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(String(rawHtml || ''), 'text/html');
+
+      doc.querySelectorAll('script, style, meta, link, xml, title, head, o\\:p').forEach(el => {
+        if (el.tagName && el.tagName.toLowerCase() === 'o:p') {
+          el.replaceWith(...el.childNodes);
+        } else {
+          el.remove();
+        }
+      });
+
+      const allowedTags = new Set([
+        'P', 'DIV', 'BR', 'SPAN', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'SUB', 'SUP',
+        'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
+        'UL', 'OL', 'LI',
+        'TABLE', 'THEAD', 'TBODY', 'TFOOT', 'TR', 'TH', 'TD', 'COLGROUP', 'COL'
+      ]);
+
+      function cleanNode(node) {
+        if (node.nodeType === Node.COMMENT_NODE) {
+          node.remove();
+          return;
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) return;
+
+        const tag = node.tagName.toUpperCase();
+        Array.from(node.childNodes).forEach(child => cleanNode(child));
+
+        if (!allowedTags.has(tag)) {
+          const frag = document.createDocumentFragment();
+          while (node.firstChild) {
+            frag.appendChild(node.firstChild);
+          }
+          node.replaceWith(frag);
+          return;
+        }
+
+        const colspan = node.getAttribute('colspan');
+        const rowspan = node.getAttribute('rowspan');
+        const align = node.getAttribute('align');
+
+        Array.from(node.attributes).forEach(attr => node.removeAttribute(attr.name));
+
+        if (colspan && (tag === 'TD' || tag === 'TH')) node.setAttribute('colspan', colspan);
+        if (rowspan && (tag === 'TD' || tag === 'TH')) node.setAttribute('rowspan', rowspan);
+        if (align && ['left', 'center', 'right', 'justify'].includes(align.toLowerCase())) {
+          node.style.textAlign = align.toLowerCase();
+        }
+
+        if (tag === 'TABLE') {
+          node.style.borderCollapse = 'collapse';
+          node.style.width = '100%';
+          node.style.margin = '8px 0';
+        } else if (tag === 'TD' || tag === 'TH') {
+          node.style.border = '1px solid #94a3b8';
+          node.style.padding = '6px 8px';
+          node.style.verticalAlign = 'top';
+        }
+      }
+
+      Array.from(doc.body.childNodes).forEach(child => cleanNode(child));
+      return doc.body.innerHTML;
+    }
+
+    function insertHtmlAtSelection(containerEl, htmlToInsert) {
+      containerEl.focus();
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0 && containerEl.contains(sel.anchorNode)) {
+        const range = sel.getRangeAt(0);
+        range.deleteContents();
+        const temp = document.createElement('div');
+        temp.innerHTML = htmlToInsert;
+        const frag = document.createDocumentFragment();
+        let lastNode = null;
+        while (temp.firstChild) {
+          lastNode = frag.appendChild(temp.firstChild);
+        }
+        range.insertNode(frag);
+        if (lastNode) {
+          const newRange = document.createRange();
+          newRange.setStartAfter(lastNode);
+          newRange.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(newRange);
+        }
+      } else {
+        containerEl.innerHTML += htmlToInsert;
+      }
+    }
+
+    window.handleRichPaste = function(event, contextType, templateIndex) {
+      const clipboard = event.clipboardData || window.clipboardData;
+      if (!clipboard) return;
+      const htmlData = clipboard.getData('text/html');
+      if (htmlData && htmlData.trim()) {
+        event.preventDefault();
+        const cleaned = sanitizeWordHtml(htmlData);
+        insertHtmlAtSelection(event.currentTarget, cleaned);
+        if (contextType === 'template' && typeof templateIndex === 'number') {
+          window.handleTemplateRichInput(templateIndex, event.currentTarget);
+        } else if (contextType === 'report') {
+          window.handleReportBodyInput();
+        } else if (contextType === 'fullscreen') {
+          window.handleFullscreenRichInput();
+        }
+      }
+    };
+
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         const fsModal = document.getElementById('piece-fullscreen-modal');
@@ -688,18 +890,6 @@ V. CONCLUSIONS
       window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
     }
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function escapeRegExp(str) {
-      return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
     function updateFullscreenStats(text) {
       const statsEl = document.getElementById('fs-piece-stats');
       if (!statsEl) return;
@@ -708,13 +898,16 @@ V. CONCLUSIONS
       statsEl.textContent = `${words} mot${words > 1 ? 's' : ''} • ${len} car.`;
     }
 
-    function applyPieceTextToStateAndUi(zone, fileName, textValue) {
+    function applyPieceTextToStateAndUi(zone, fileName, textValue, htmlValue) {
       if (zone === 'report') {
         const reportEl = document.getElementById('report-body');
         const item = getCurrentCase();
-        if (reportEl) reportEl.value = textValue;
+        const finalHtml = typeof htmlValue === 'string' ? htmlValue : plainTextToHtml(textValue);
+        const finalPlain = typeof textValue === 'string' ? textValue : extractPlainTextFromHtml(finalHtml);
+        if (reportEl) reportEl.innerHTML = finalHtml;
         if (item) {
-          item.reportBody = textValue;
+          item.reportBodyHtml = finalHtml;
+          item.reportBody = finalPlain;
           item.updatedAt = new Date().toLocaleDateString('fr-FR');
           item.updatedAtTimestamp = Date.now();
         }
@@ -749,10 +942,16 @@ V. CONCLUSIONS
       const item = getCurrentCase();
       if (!item) return;
       const reportEl = document.getElementById('report-body');
-      const currentText = reportEl ? reportEl.value : (item.reportBody || '');
+      const currentHtml = reportEl ? reportEl.innerHTML : getRichHtmlFromPlainOrHtml(item.reportBody, item.reportBodyHtml);
+      const currentPlain = extractPlainTextFromHtml(currentHtml);
 
       clearTimeout(saveDebounceTimer);
-      state.fullscreenTarget = { zone: 'report', fileName: '__report_body__', initialText: currentText };
+      state.fullscreenTarget = {
+        zone: 'report',
+        fileName: '__report_body__',
+        initialText: currentPlain,
+        initialHtml: currentHtml
+      };
 
       const badgeEl = document.getElementById('fs-piece-badge');
       badgeEl.textContent = '04 • Corps du rapport';
@@ -760,11 +959,14 @@ V. CONCLUSIONS
       document.getElementById('fs-piece-title').textContent = `Corps de l'expertise — ${item.title || 'Dossier'}`;
 
       const fsTextarea = document.getElementById('fs-piece-textarea');
-      fsTextarea.value = currentText;
-      updateFullscreenStats(currentText);
+      const fsRich = document.getElementById('fs-piece-rich');
+      fsTextarea.classList.add('hidden');
+      fsRich.classList.remove('hidden');
+      fsRich.innerHTML = currentHtml;
+      updateFullscreenStats(currentPlain);
 
       document.getElementById('piece-fullscreen-modal').classList.remove('hidden');
-      setTimeout(() => fsTextarea.focus(), 30);
+      setTimeout(() => fsRich.focus(), 30);
     };
 
     window.openPieceFullscreen = function(zone, fileName) {
@@ -814,6 +1016,9 @@ V. CONCLUSIONS
       document.getElementById('fs-piece-title').textContent = headerTitle;
 
       const fsTextarea = document.getElementById('fs-piece-textarea');
+      const fsRich = document.getElementById('fs-piece-rich');
+      fsRich.classList.add('hidden');
+      fsTextarea.classList.remove('hidden');
       fsTextarea.value = currentText;
       updateFullscreenStats(currentText);
 
@@ -828,9 +1033,7 @@ V. CONCLUSIONS
 
       const item = getCurrentCase();
       if (!item) return;
-      if (zone === 'report') {
-        item.reportBody = newText;
-      } else if (zone === 'mission' || zone === 'admin') {
+      if (zone === 'mission' || zone === 'admin') {
         const entry = (zone === 'mission' ? item.missionEntries : item.adminEntries)?.find(e => e.fileName === fileName);
         if (entry) entry.text = newText;
       } else if (zone === 'medical') {
@@ -839,7 +1042,27 @@ V. CONCLUSIONS
       }
     };
 
+    window.handleFullscreenRichInput = function() {
+      if (!state.fullscreenTarget || state.fullscreenTarget.zone !== 'report') return;
+      const fsRich = document.getElementById('fs-piece-rich');
+      const htmlVal = fsRich.innerHTML;
+      const plainVal = extractPlainTextFromHtml(htmlVal);
+      updateFullscreenStats(plainVal);
+      const item = getCurrentCase();
+      if (item) {
+        item.reportBodyHtml = htmlVal;
+        item.reportBody = plainVal;
+      }
+    };
+
     window.clearFullscreenPieceText = function() {
+      if (state.fullscreenTarget && state.fullscreenTarget.zone === 'report') {
+        const fsRich = document.getElementById('fs-piece-rich');
+        fsRich.innerHTML = '';
+        window.handleFullscreenRichInput();
+        fsRich.focus();
+        return;
+      }
       const fsTextarea = document.getElementById('fs-piece-textarea');
       if (!fsTextarea) return;
       fsTextarea.value = '';
@@ -850,8 +1073,14 @@ V. CONCLUSIONS
     window.confirmPieceFullscreen = async function() {
       if (!state.fullscreenTarget) return;
       const { zone, fileName } = state.fullscreenTarget;
-      const finalText = document.getElementById('fs-piece-textarea').value;
-      applyPieceTextToStateAndUi(zone, fileName, finalText);
+      if (zone === 'report') {
+        const finalHtml = document.getElementById('fs-piece-rich').innerHTML;
+        const finalPlain = extractPlainTextFromHtml(finalHtml);
+        applyPieceTextToStateAndUi('report', fileName, finalPlain, finalHtml);
+      } else {
+        const finalText = document.getElementById('fs-piece-textarea').value;
+        applyPieceTextToStateAndUi(zone, fileName, finalText);
+      }
       const item = getCurrentCase();
       state.fullscreenTarget = null;
       document.getElementById('piece-fullscreen-modal').classList.add('hidden');
@@ -867,9 +1096,9 @@ V. CONCLUSIONS
         document.getElementById('piece-fullscreen-modal').classList.add('hidden');
         return;
       }
-      const { zone, fileName, initialText } = state.fullscreenTarget;
+      const { zone, fileName, initialText, initialHtml } = state.fullscreenTarget;
       clearTimeout(saveDebounceTimer);
-      applyPieceTextToStateAndUi(zone, fileName, initialText);
+      applyPieceTextToStateAndUi(zone, fileName, initialText, initialHtml);
       clearTimeout(saveDebounceTimer);
       state.fullscreenTarget = null;
       document.getElementById('piece-fullscreen-modal').classList.add('hidden');
@@ -1167,7 +1396,9 @@ V. CONCLUSIONS
         return;
       }
 
-      container.innerHTML = filtered.map(({ item, originalIndex }) => `
+      container.innerHTML = filtered.map(({ item, originalIndex }) => {
+        const richHtml = getRichHtmlFromPlainOrHtml(item.content, item.contentHtml);
+        return `
         <section class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-sm">
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3 mb-3 items-center">
             <div class="md:col-span-5">
@@ -1195,15 +1426,23 @@ V. CONCLUSIONS
             </div>
           </div>
 
-          <textarea rows="7" oninput="updateTemplateItem(${originalIndex}, 'content', this.value)" placeholder="Collez ou rédigez ici le contenu de votre trame ou document..." class="w-full rounded-xl border border-slate-300 p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none">${escapeHtml(item.content)}</textarea>
+          <div
+            contenteditable="true"
+            data-placeholder="Collez ici votre document Word (.doc / .docx) avec ses tableaux ou rédigez votre trame..."
+            oninput="handleTemplateRichInput(${originalIndex}, this)"
+            onpaste="handleRichPaste(event, 'template', ${originalIndex})"
+            class="rich-doc-editor w-full min-h-[180px] max-h-[420px] rounded-xl border border-slate-300 p-3.5 text-sm leading-relaxed word-preview-sans focus:ring-2 focus:ring-indigo-500 outline-none bg-white"
+          >${richHtml}</div>
 
-          <div class="mt-2 flex justify-end">
+          <div class="mt-2 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-500">Astuce : copiez-collez directement depuis Word, les tableaux restent modifiables case par case.</span>
             <button type="button" onclick="deleteTemplateItem(${originalIndex})" class="text-xs font-semibold text-red-600 hover:text-red-800 px-2.5 py-1 rounded hover:bg-red-50 transition">
               Supprimer cette trame
             </button>
           </div>
         </section>
-      `).join('');
+      `;
+      }).join('');
     }
 
     window.addTemplateItem = function() {
@@ -1213,7 +1452,8 @@ V. CONCLUSIONS
         title: 'Nouvelle trame / document',
         expertiseType: defaultType,
         role: 'snippet',
-        content: ''
+        content: '',
+        contentHtml: ''
       });
       saveLocalCache();
       renderTemplatesLibrary();
@@ -1223,6 +1463,13 @@ V. CONCLUSIONS
     window.updateTemplateItem = function(index, field, value) {
       if (!state.templateItems[index]) return;
       state.templateItems[index][field] = value;
+      saveLocalCache();
+    };
+
+    window.handleTemplateRichInput = function(index, el) {
+      if (!state.templateItems[index] || !el) return;
+      state.templateItems[index].contentHtml = el.innerHTML;
+      state.templateItems[index].content = extractPlainTextFromHtml(el.innerHTML);
       saveLocalCache();
     };
 
@@ -1249,20 +1496,48 @@ V. CONCLUSIONS
         }).join('');
     }
 
+    function insertHtmlIntoReportUnderHeading(reportEl, headingRegex, htmlBlock, fallbackHeadingHtml) {
+      const blocks = Array.from(reportEl.querySelectorAll('p, div, h1, h2, h3, h4, h5, h6'));
+      const targetHeading = blocks.find(el => {
+        if (el.closest('table')) return false;
+        return headingRegex.test((el.textContent || '').trim());
+      });
+
+      if (targetHeading) {
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = htmlBlock;
+        let refNode = targetHeading;
+        while (wrapper.firstChild) {
+          const next = wrapper.firstChild;
+          refNode.parentNode.insertBefore(next, refNode.nextSibling);
+          refNode = next;
+        }
+      } else {
+        reportEl.innerHTML += `${fallbackHeadingHtml}${htmlBlock}`;
+      }
+    }
+
     window.insertQuickSnippet = async function(idxStr) {
       if (idxStr === '') return;
       const tpl = state.templateItems[Number(idxStr)];
       const item = getCurrentCase();
       if (!tpl || !item) return;
-      const textarea = document.getElementById('report-body');
+      const reportEl = document.getElementById('report-body');
+      const tplHtml = getRichHtmlFromPlainOrHtml(tpl.content, tpl.contentHtml);
 
-      if (/examen\s+clinique/i.test(tpl.title) && /(III\.\s*[^\n]*EXAMEN CLINIQUE[^\n]*\n)/i.test(textarea.value)) {
-        textarea.value = textarea.value.replace(/(III\.\s*[^\n]*EXAMEN CLINIQUE[^\n]*\n)/i, `$1\n${tpl.content}\n`);
+      if (/examen\s+clinique/i.test(tpl.title)) {
+        insertHtmlIntoReportUnderHeading(
+          reportEl,
+          /^III\.\s*.*EXAMEN CLINIQUE/i,
+          tplHtml,
+          '<p><br></p>'
+        );
       } else {
-        textarea.value += `\n\n${tpl.content}\n`;
+        reportEl.innerHTML += `<p><br></p>${tplHtml}`;
       }
 
-      item.reportBody = textarea.value;
+      item.reportBodyHtml = reportEl.innerHTML;
+      item.reportBody = extractPlainTextFromHtml(reportEl.innerHTML);
       await persistCaseToCloud(item);
       showToast(`« ${tpl.title} » inséré dans l'expertise`);
     };
@@ -1304,6 +1579,7 @@ V. CONCLUSIONS
       const primaryTpl = state.templateItems.find(t => t.expertiseType === type && t.role === 'primary')
         || state.templateItems.find(t => t.expertiseType === type);
       const defaultBody = primaryTpl ? primaryTpl.content : '';
+      const defaultBodyHtml = primaryTpl ? getRichHtmlFromPlainOrHtml(primaryTpl.content, primaryTpl.contentHtml) : '';
 
       const newCase = {
         id: 'case-' + Date.now(),
@@ -1324,7 +1600,8 @@ V. CONCLUSIONS
         medicalEntries: [],
         medicalRaw: '',
         optionALines: [],
-        reportBody: defaultBody
+        reportBody: defaultBody,
+        reportBodyHtml: defaultBodyHtml
       };
       state.cases.unshift(newCase);
       await persistCaseToCloud(newCase);
@@ -1402,8 +1679,9 @@ V. CONCLUSIONS
       if (document.activeElement !== document.getElementById('medical-raw-input')) {
         document.getElementById('medical-raw-input').value = item.medicalRaw || '';
       }
-      if (document.activeElement !== document.getElementById('report-body')) {
-        document.getElementById('report-body').value = item.reportBody || '';
+      const reportEl = document.getElementById('report-body');
+      if (reportEl && document.activeElement !== reportEl) {
+        reportEl.innerHTML = getRichHtmlFromPlainOrHtml(item.reportBody, item.reportBodyHtml);
       }
 
       renderFileChips('mission-files', item.missionFiles || [], 'mission');
@@ -1418,6 +1696,18 @@ V. CONCLUSIONS
     function getCurrentCase() {
       return state.cases.find(c => c.id === state.currentCaseId);
     }
+
+    window.handleReportBodyInput = function() {
+      const item = getCurrentCase();
+      const reportEl = document.getElementById('report-body');
+      if (!item || !reportEl) return;
+      item.reportBodyHtml = reportEl.innerHTML;
+      item.reportBody = extractPlainTextFromHtml(reportEl.innerHTML);
+      item.updatedAt = new Date().toLocaleDateString('fr-FR');
+      item.updatedAtTimestamp = Date.now();
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = setTimeout(() => persistCaseToCloud(item), 600);
+    };
 
     window.updateCurrentCaseField = function(field, value) {
       const item = getCurrentCase();
@@ -1813,17 +2103,17 @@ V. CONCLUSIONS
         if (reportEl) {
           const safeName = escapeRegExp(removedName);
           const safeTitle = escapeRegExp(removedName.replace(/\.(pdf|txt|md)$/i, '').trim());
-          let updatedReport = reportEl.value
-            .split('\n')
-            .filter(line => !new RegExp(`Pièce administrative\\s*:\\s*${safeName}`, 'i').test(line))
-            .filter(line => !(safeTitle && new RegExp(`– ${safeTitle} :`).test(line)))
-            .join('\n');
-
-          if (removedEntry && removedEntry.text && removedEntry.text.trim()) {
-            updatedReport = updatedReport.replace(removedEntry.text.trim(), '');
-          }
-          reportEl.value = updatedReport.replace(/\n{3,}/g, '\n\n');
-          item.reportBody = reportEl.value;
+          reportEl.querySelectorAll('p, div, li').forEach(el => {
+            if (el.closest('table') || el.querySelector('table')) return;
+            const txt = el.textContent || '';
+            if (new RegExp(`Pièce administrative\\s*:\\s*${safeName}`, 'i').test(txt) ||
+                (safeTitle && new RegExp(`– ${safeTitle} :`).test(txt)) ||
+                (removedEntry && removedEntry.text && removedEntry.text.trim() && txt.includes(removedEntry.text.trim()))) {
+              el.remove();
+            }
+          });
+          item.reportBodyHtml = reportEl.innerHTML;
+          item.reportBody = extractPlainTextFromHtml(reportEl.innerHTML);
         }
       }
 
@@ -1836,12 +2126,14 @@ V. CONCLUSIONS
         const safeDocTitle = escapeRegExp(removedName.replace(/\.(pdf|txt|md)$/i, '').trim());
         const reportEl = document.getElementById('report-body');
         if (reportEl && safeDocTitle) {
-          reportEl.value = reportEl.value
-            .split('\n')
-            .filter(line => !new RegExp(`– ${safeDocTitle} :`).test(line))
-            .join('\n')
-            .replace(/\n{3,}/g, '\n\n');
-          item.reportBody = reportEl.value;
+          reportEl.querySelectorAll('p, div, li').forEach(el => {
+            if (el.closest('table') || el.querySelector('table')) return;
+            if (new RegExp(`– ${safeDocTitle} :`).test(el.textContent || '')) {
+              el.remove();
+            }
+          });
+          item.reportBodyHtml = reportEl.innerHTML;
+          item.reportBody = extractPlainTextFromHtml(reportEl.innerHTML);
         }
 
         await window.generateOptionAChronology();
@@ -1915,13 +2207,16 @@ V. CONCLUSIONS
       }
       if (!idText) return showToast('Aucune identité à insérer');
 
-      const textarea = document.getElementById('report-body');
-      if (/IDENTITÉ DE LA PERSONNE À PROTÉGER\s*:?\n/i.test(textarea.value)) {
-        textarea.value = textarea.value.replace(/(IDENTITÉ DE LA PERSONNE À PROTÉGER\s*:?\n)/i, `$1${idText}\n`);
-      } else {
-        textarea.value = `IDENTITÉ DE LA PERSONNE À PROTÉGER :\n${idText}\n\n` + textarea.value;
-      }
-      item.reportBody = textarea.value;
+      const reportEl = document.getElementById('report-body');
+      const idHtml = plainTextToHtml(idText);
+      insertHtmlIntoReportUnderHeading(
+        reportEl,
+        /^IDENTITÉ DE LA PERSONNE À PROTÉGER/i,
+        idHtml,
+        '<p><strong>IDENTITÉ DE LA PERSONNE À PROTÉGER :</strong></p>'
+      );
+      item.reportBodyHtml = reportEl.innerHTML;
+      item.reportBody = extractPlainTextFromHtml(reportEl.innerHTML);
       await persistCaseToCloud(item);
       showToast('Identité insérée dans la trame');
     };
@@ -1995,17 +2290,18 @@ V. CONCLUSIONS
       }
 
       const qLines = qText.split('\n').map(l => l.trim()).filter(Boolean);
-      const qaBlock = qLines.map(q => `${q}\nRéponse : \n`).join('\n');
+      const qaHtml = qLines.map(q => `<p><strong>${escapeHtml(q)}</strong></p><p>Réponse : </p><p><br></p>`).join('');
 
-      const textarea = document.getElementById('report-body');
-      const sectionHeadingRegex = /([IVX]+\.\s*[^\n]*(QUESTIONS|AVIS)[^\n]*\n)/i;
-      if (sectionHeadingRegex.test(textarea.value)) {
-        textarea.value = textarea.value.replace(sectionHeadingRegex, `$1\n${qaBlock}\n`);
-      } else {
-        textarea.value += `\n\nQUESTIONS DE LA MISSION ET RÉPONSES\n${qaBlock}\n`;
-      }
+      const reportEl = document.getElementById('report-body');
+      insertHtmlIntoReportUnderHeading(
+        reportEl,
+        /^[IVX]+\.\s*.*(QUESTIONS|AVIS)/i,
+        qaHtml,
+        '<p><br></p><p><strong>QUESTIONS DE LA MISSION ET RÉPONSES</strong></p>'
+      );
 
-      item.reportBody = textarea.value;
+      item.reportBodyHtml = reportEl.innerHTML;
+      item.reportBody = extractPlainTextFromHtml(reportEl.innerHTML);
       await persistCaseToCloud(item);
       showToast('Questions et emplacements de réponse insérés');
     };
@@ -2015,7 +2311,7 @@ V. CONCLUSIONS
       if (!item) return;
 
       const previewEl = document.getElementById('admin-entries-preview');
-      let adminBlock = '';
+      let adminLines = [];
 
       if (previewEl && Array.isArray(item.adminEntries) && item.adminEntries.length > 0) {
         previewEl.querySelectorAll('[data-zone-file]').forEach(el => {
@@ -2023,26 +2319,28 @@ V. CONCLUSIONS
           const entry = item.adminEntries.find(e => e.fileName === fname);
           if (entry) entry.text = el.value.trim();
         });
-        const lines = item.adminEntries
+        adminLines = item.adminEntries
           .filter(e => (e.text || '').trim())
           .map((e, idx) => `• Pièce admin n° ${idx + 1} – ${e.dateStr || 'Date à préciser'} – ${e.title} : ${e.text.replace(/\s+/g, ' ').trim()}`);
-        adminBlock = lines.join('\n');
         document.getElementById('admin-text').value = item.adminEntries.map(e => e.text).filter(Boolean).join('\n\n');
         item.adminText = document.getElementById('admin-text').value;
       } else {
         const manualAdmin = (document.getElementById('admin-text').value || '').trim();
         item.adminText = manualAdmin;
-        adminBlock = [manualAdmin, ...(item.adminFiles || []).map(f => `• Pièce administrative : ${f}`)].filter(Boolean).join('\n');
+        adminLines = [manualAdmin, ...(item.adminFiles || []).map(f => `• Pièce administrative : ${f}`)].filter(Boolean);
       }
 
-      if (!adminBlock) return showToast('Rien à insérer en Administratif');
-      const textarea = document.getElementById('report-body');
-      if (/(I\.\s*[^\n]*(ADMINISTRATIFS|CONDITIONS)[^\n]*\n)/i.test(textarea.value)) {
-        textarea.value = textarea.value.replace(/(I\.\s*[^\n]*(ADMINISTRATIFS|CONDITIONS)[^\n]*\n)/i, `$1\n${adminBlock}\n`);
-      } else {
-        textarea.value += `\n\nPIÈCES ADMINISTRATIVES\n${adminBlock}\n`;
-      }
-      item.reportBody = textarea.value;
+      if (!adminLines.length) return showToast('Rien à insérer en Administratif');
+      const adminHtml = plainTextToHtml(adminLines.join('\n'));
+      const reportEl = document.getElementById('report-body');
+      insertHtmlIntoReportUnderHeading(
+        reportEl,
+        /^I\.\s*.*(ADMINISTRATIFS|CONDITIONS)/i,
+        adminHtml,
+        '<p><br></p><p><strong>PIÈCES ADMINISTRATIVES</strong></p>'
+      );
+      item.reportBodyHtml = reportEl.innerHTML;
+      item.reportBody = extractPlainTextFromHtml(reportEl.innerHTML);
       await persistCaseToCloud(item);
       showToast('Éléments administratifs nettoyés insérés');
     };
@@ -2172,64 +2470,111 @@ V. CONCLUSIONS
       const item = getCurrentCase();
       if (!item) return;
       await window.generateOptionAChronology();
-      const medBlock = (item.optionALines || []).join('\n');
-      if (!medBlock) return showToast('Aucune pièce médicale à injecter');
-      const textarea = document.getElementById('report-body');
-      if (/II\.\s*[^\n]*(CHRONOLOGIQUE|MÉDICALE|HISTORIQUE|ANTÉCÉDENTS)[^\n]*\n/i.test(textarea.value)) {
-        textarea.value = textarea.value.replace(/(II\.\s*[^\n]*(CHRONOLOGIQUE|MÉDICALE|HISTORIQUE|ANTÉCÉDENTS)[^\n]*\n)/i, `$1\n${medBlock}\n`);
-      } else {
-        textarea.value += `\n\nRAPPEL CHRONOLOGIQUE DES PIÈCES MÉDICALES\n${medBlock}\n`;
-      }
-      item.reportBody = textarea.value;
+      const lines = item.optionALines || [];
+      if (!lines.length) return showToast('Aucune pièce médicale à injecter');
+
+      const medHtml = lines.map(line => {
+        const m = line.match(/^(•\s*Pièce n° \d+ – [^–]+ – [^\:]+)(\s*:\s*)(.*)$/);
+        if (m) {
+          return `<p><strong>${escapeHtml(m[1])}</strong>${escapeHtml(m[2])}${escapeHtml(m[3])}</p>`;
+        }
+        return `<p>${escapeHtml(line)}</p>`;
+      }).join('');
+
+      const reportEl = document.getElementById('report-body');
+      insertHtmlIntoReportUnderHeading(
+        reportEl,
+        /^II\.\s*.*(CHRONOLOGIQUE|MÉDICALE|HISTORIQUE|ANTÉCÉDENTS)/i,
+        medHtml,
+        '<p><br></p><p><strong>RAPPEL CHRONOLOGIQUE DES PIÈCES MÉDICALES</strong></p>'
+      );
+      item.reportBodyHtml = reportEl.innerHTML;
+      item.reportBody = extractPlainTextFromHtml(reportEl.innerHTML);
       await persistCaseToCloud(item);
       showToast('Version éditée de la chronologie médicale injectée');
     };
 
     window.updateWordFont = function() {
       const select = document.getElementById('word-font-select');
-      const textarea = document.getElementById('report-body');
-      textarea.classList.remove('word-preview-sans', 'word-preview-serif', 'word-preview-georgia');
-      textarea.classList.add(select.value);
+      const reportEl = document.getElementById('report-body');
+      const fsRich = document.getElementById('fs-piece-rich');
+      [reportEl, fsRich].forEach(el => {
+        if (!el) return;
+        el.classList.remove('word-preview-sans', 'word-preview-serif', 'word-preview-georgia');
+        el.classList.add(select.value);
+      });
     };
 
+    function buildWordExportHtml(rawHtml, fontFamily) {
+      const container = document.createElement('div');
+      container.innerHTML = rawHtml || '';
+
+      container.querySelectorAll('table').forEach(tbl => {
+        tbl.setAttribute('border', '1');
+        tbl.setAttribute('cellspacing', '0');
+        tbl.setAttribute('cellpadding', '5');
+        tbl.style.borderCollapse = 'collapse';
+        tbl.style.width = '100%';
+        tbl.style.fontFamily = fontFamily;
+        tbl.style.fontSize = '11pt';
+      });
+      container.querySelectorAll('td, th').forEach(cell => {
+        cell.style.border = '1px solid #000000';
+        cell.style.padding = '5px 8px';
+        cell.style.verticalAlign = 'top';
+        cell.style.fontFamily = fontFamily;
+        cell.style.fontSize = '11pt';
+      });
+      container.querySelectorAll('p, div, li').forEach(el => {
+        if (!el.closest('table')) {
+          el.style.fontFamily = fontFamily;
+          el.style.fontSize = '11pt';
+          el.style.margin = '4pt 0';
+        }
+      });
+      return container.innerHTML;
+    }
+
     window.copyFormattedForWord = async function() {
-      const text = document.getElementById('report-body').value || '';
+      const reportEl = document.getElementById('report-body');
+      const rawHtml = reportEl ? reportEl.innerHTML : '';
+      const plainText = extractPlainTextFromHtml(rawHtml);
       const fontMap = {
         'word-preview-sans': 'Calibri, sans-serif',
         'word-preview-serif': '"Times New Roman", serif',
         'word-preview-georgia': 'Georgia, serif'
       };
       const fontFamily = fontMap[document.getElementById('word-font-select').value] || 'Calibri, sans-serif';
-
-      const htmlParagraphs = text.split(/\n/).map(line => {
-        const trimmed = line.trim();
-        if (!trimmed) return '<p><br></p>';
-        const optionAMatch = trimmed.match(/^(•\s*Pièce (?:admin )?n° \d+ – [^–]+ – [^\:]+)(\s*:\s*)(.*)$/);
-        if (optionAMatch) {
-          return `<p style="font-family:${fontFamily};font-size:11pt;margin:4pt 0;"><strong>${escapeHtml(optionAMatch[1])}</strong>${escapeHtml(optionAMatch[2])}${escapeHtml(optionAMatch[3])}</p>`;
-        }
-        return `<p style="font-family:${fontFamily};font-size:11pt;margin:4pt 0;">${escapeHtml(trimmed)}</p>`;
-      }).join('');
+      const wordHtml = buildWordExportHtml(rawHtml, fontFamily);
 
       try {
         if (navigator.clipboard && window.ClipboardItem) {
-          const blobHtml = new Blob([htmlParagraphs], { type: 'text/html' });
-          const blobText = new Blob([text], { type: 'text/plain' });
+          const blobHtml = new Blob([wordHtml], { type: 'text/html' });
+          const blobText = new Blob([plainText], { type: 'text/plain' });
           await navigator.clipboard.write([new ClipboardItem({ 'text/html': blobHtml, 'text/plain': blobText })]);
-          showToast('Copié pour Word (mise en forme conservée)');
+          showToast('Copié pour Word (tableaux et mise en forme conservés)');
           return;
         }
       } catch (e) {}
 
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(plainText);
       showToast('Texte copié dans le presse-papiers');
     };
 
     window.downloadDocFile = function() {
       const item = getCurrentCase();
       const title = (item && item.title) ? item.title : 'Expertise_Medicale';
-      const content = document.getElementById('report-body').value || '';
-      const htmlContent = `<html><head><meta charset="utf-8"></head><body>${content.split('\n').map(l => `<p>${escapeHtml(l)}</p>`).join('')}</body></html>`;
+      const reportEl = document.getElementById('report-body');
+      const rawHtml = reportEl ? reportEl.innerHTML : '';
+      const fontMap = {
+        'word-preview-sans': 'Calibri, sans-serif',
+        'word-preview-serif': '"Times New Roman", serif',
+        'word-preview-georgia': 'Georgia, serif'
+      };
+      const fontFamily = fontMap[document.getElementById('word-font-select').value] || 'Calibri, sans-serif';
+      const wordHtml = buildWordExportHtml(rawHtml, fontFamily);
+
+      const htmlContent = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset="utf-8"><style>body{font-family:${fontFamily};font-size:11pt;}table{border-collapse:collapse;width:100%;}td,th{border:1px solid #000000;padding:5px 8px;vertical-align:top;}</style></head><body>${wordHtml}</body></html>`;
       const blob = new Blob([htmlContent], { type: 'application/msword;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2237,7 +2582,7 @@ V. CONCLUSIONS
       a.download = `${title.replace(/[^a-zA-Z0-9_-]/g, '_')}.doc`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Fichier .doc téléchargé');
+      showToast('Fichier .doc téléchargé (avec tableaux)');
     };
 
     window.exportJsonBackup = function() {
