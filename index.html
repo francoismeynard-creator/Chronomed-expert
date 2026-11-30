@@ -471,6 +471,10 @@
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <span id="fs-piece-stats" class="text-xs text-slate-300 hidden sm:inline">0 mot</span>
+          <button type="button" id="fs-dictation-btn" onclick="toggleFullscreenDictation()" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+            <span id="fs-dictation-dot" class="w-2 h-2 rounded-full bg-blue-200"></span>
+            <span id="fs-dictation-label">Dictée vocale</span>
+          </button>
           <button type="button" onclick="clearFullscreenPieceText()" class="bg-slate-800 hover:bg-red-700 text-slate-200 hover:text-white border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
             Vider le texte
           </button>
@@ -483,7 +487,7 @@
         </div>
       </div>
       <div class="px-5 py-2 bg-slate-100 border-b border-slate-200 text-xs text-slate-600 flex items-center justify-between shrink-0">
-        <span>Modifiez librement le texte et les tableaux. Cliquez sur <strong>Annuler sans enregistrer</strong> (ou <strong>Échap</strong>) pour abandonner vos changements, ou sur <strong>Valider & Fermer</strong> pour enregistrer.</span>
+        <span>Modifiez librement le texte et les tableaux ou utilisez la dictée vocale. Cliquez sur <strong>Annuler sans enregistrer</strong> (ou <strong>Échap</strong>) pour abandonner vos changements, ou sur <strong>Valider & Fermer</strong> pour enregistrer.</span>
       </div>
       <div id="fs-piece-date-bar" class="hidden px-5 py-2.5 bg-amber-50/70 border-b border-amber-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-2.5">
@@ -715,6 +719,8 @@ V. CONCLUSIONS
     };
 
     let saveDebounceTimer = null;
+    let speechRecognitionInstance = null;
+    let isDictatingFullscreen = false;
 
     function escapeHtml(str) {
       return String(str || '')
@@ -949,6 +955,124 @@ V. CONCLUSIONS
       statsEl.textContent = `${words} mot${words > 1 ? 's' : ''} • ${len} car.`;
     }
 
+    function stopFullscreenDictation() {
+      isDictatingFullscreen = false;
+      if (speechRecognitionInstance) {
+        try {
+          speechRecognitionInstance.onend = null;
+          speechRecognitionInstance.stop();
+        } catch (e) {}
+        speechRecognitionInstance = null;
+      }
+      const btn = document.getElementById('fs-dictation-btn');
+      const dot = document.getElementById('fs-dictation-dot');
+      const label = document.getElementById('fs-dictation-label');
+      if (btn) {
+        btn.className = 'bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5';
+      }
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-blue-200';
+      if (label) label.textContent = 'Dictée vocale';
+    }
+
+    function appendDictatedTextToFullscreen(spokenText) {
+      const clean = String(spokenText || '').trim();
+      if (!clean) return;
+
+      const fsRich = document.getElementById('fs-piece-rich');
+      if (fsRich && !fsRich.classList.contains('hidden')) {
+        const currentPlain = extractPlainTextFromHtml(fsRich.innerHTML);
+        const separator = currentPlain && !/[\s\n]$/.test(currentPlain) ? ' ' : '';
+        insertHtmlAtSelection(fsRich, `${separator}${escapeHtml(clean)}`);
+        window.handleFullscreenRichInput();
+        return;
+      }
+
+      const fsTextarea = document.getElementById('fs-piece-textarea');
+      if (fsTextarea) {
+        const start = fsTextarea.selectionStart ?? fsTextarea.value.length;
+        const end = fsTextarea.selectionEnd ?? fsTextarea.value.length;
+        const before = fsTextarea.value.slice(0, start);
+        const after = fsTextarea.value.slice(end);
+        const sep = before && !/[\s\n]$/.test(before) ? ' ' : '';
+        const inserted = `${sep}${clean}`;
+        fsTextarea.value = before + inserted + after;
+        const nextPos = start + inserted.length;
+        fsTextarea.selectionStart = fsTextarea.selectionEnd = nextPos;
+        window.handleFullscreenPieceInput(fsTextarea.value);
+      }
+    }
+
+    window.toggleFullscreenDictation = function() {
+      if (isDictatingFullscreen) {
+        stopFullscreenDictation();
+        showToast('Dictée vocale arrêtée');
+        return;
+      }
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        return showToast('Dictée vocale non supportée sur ce navigateur (utilisez Chrome / Edge / Safari récent)');
+      }
+
+      const recognition = new SpeechRec();
+      recognition.lang = 'fr-FR';
+      recognition.continuous = true;
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        isDictatingFullscreen = true;
+        const btn = document.getElementById('fs-dictation-btn');
+        const dot = document.getElementById('fs-dictation-dot');
+        const label = document.getElementById('fs-dictation-label');
+        if (btn) {
+          btn.className = 'bg-red-600 hover:bg-red-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5';
+        }
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-white animate-ping';
+        if (label) label.textContent = 'Écoute en cours... (Stop)';
+      };
+
+      recognition.onresult = (event) => {
+        let finalChunk = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            finalChunk += event.results[i][0].transcript + ' ';
+          }
+        }
+        if (finalChunk.trim()) {
+          appendDictatedTextToFullscreen(finalChunk.trim());
+        }
+      };
+
+      recognition.onerror = (event) => {
+        console.error('Erreur dictée vocale:', event.error);
+        stopFullscreenDictation();
+        if (event.error === 'not-allowed') {
+          showToast('Accès au microphone refusé dans le navigateur');
+        } else {
+          showToast(`Dictée interrompue (${event.error || 'erreur'})`);
+        }
+      };
+
+      recognition.onend = () => {
+        if (isDictatingFullscreen) {
+          try {
+            recognition.start();
+          } catch (e) {
+            stopFullscreenDictation();
+          }
+        }
+      };
+
+      speechRecognitionInstance = recognition;
+      try {
+        recognition.start();
+        showToast('Dictée vocale activée (français)');
+      } catch (e) {
+        stopFullscreenDictation();
+        showToast('Impossible de démarrer le microphone');
+      }
+    };
+
     function applyPieceTextToStateAndUi(zone, fileName, textValue, htmlValue) {
       if (zone === 'report') {
         const reportEl = document.getElementById('report-body');
@@ -1010,6 +1134,7 @@ V. CONCLUSIONS
     window.openReportFullscreen = function() {
       const item = getCurrentCase();
       if (!item) return;
+      stopFullscreenDictation();
       const reportEl = document.getElementById('report-body');
       const currentHtml = reportEl ? reportEl.innerHTML : getRichHtmlFromPlainOrHtml(item.reportBody, item.reportBodyHtml);
       const currentPlain = extractPlainTextFromHtml(currentHtml);
@@ -1044,6 +1169,7 @@ V. CONCLUSIONS
     window.openPieceFullscreen = function(zone, fileName) {
       const item = getCurrentCase();
       if (!item) return;
+      stopFullscreenDictation();
       ensureZoneEntriesBackwardsCompat(item);
 
       let entry = null;
@@ -1193,6 +1319,7 @@ V. CONCLUSIONS
     };
 
     window.confirmPieceFullscreen = async function() {
+      stopFullscreenDictation();
       if (!state.fullscreenTarget) return;
       const { zone, fileName } = state.fullscreenTarget;
       const item = getCurrentCase();
@@ -1241,6 +1368,7 @@ V. CONCLUSIONS
     };
 
     window.cancelPieceFullscreen = function() {
+      stopFullscreenDictation();
       if (!state.fullscreenTarget) {
         document.getElementById('piece-fullscreen-modal').classList.add('hidden');
         return;
@@ -1447,6 +1575,7 @@ V. CONCLUSIONS
     }
 
     window.goHome = function() {
+      stopFullscreenDictation();
       state.currentCaseId = null;
       state.activeTypeFilter = null;
       hideAllMainViews();
@@ -1458,6 +1587,7 @@ V. CONCLUSIONS
     };
 
     window.openCasesByType = function(type) {
+      stopFullscreenDictation();
       state.currentCaseId = null;
       state.activeTypeFilter = type;
       hideAllMainViews();
@@ -1510,6 +1640,7 @@ V. CONCLUSIONS
     }
 
     window.openTemplatesLibrary = function() {
+      stopFullscreenDictation();
       state.currentCaseId = null;
       state.activeTypeFilter = null;
       hideAllMainViews();
