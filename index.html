@@ -485,6 +485,23 @@
       <div class="px-5 py-2 bg-slate-100 border-b border-slate-200 text-xs text-slate-600 flex items-center justify-between shrink-0">
         <span>Modifiez librement le texte et les tableaux. Cliquez sur <strong>Annuler sans enregistrer</strong> (ou <strong>Échap</strong>) pour abandonner vos changements, ou sur <strong>Valider & Fermer</strong> pour enregistrer.</span>
       </div>
+      <div id="fs-piece-date-bar" class="hidden px-5 py-2.5 bg-amber-50/70 border-b border-amber-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <label for="fs-piece-date-input" class="text-xs font-bold text-slate-800">
+            Date d'intégration dans l'expertise :
+          </label>
+          <input
+            id="fs-piece-date-input"
+            type="text"
+            placeholder="JJ/MM/AAAA (ex. : 14/05/2024)"
+            maxlength="20"
+            class="w-48 rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-amber-500 outline-none"
+          />
+        </div>
+        <span class="text-[11px] text-slate-600">
+          Format <code>JJ/MM/AAAA</code> pour le tri chronologique automatique (Option A) ; laissez vide ou « Date à préciser » si inconnue.
+        </span>
+      </div>
       <textarea
         id="fs-piece-textarea"
         oninput="handleFullscreenPieceInput(this.value)"
@@ -733,6 +750,27 @@ V. CONCLUSIONS
       return (div.innerText || div.textContent || '').replace(/\u00a0/g, ' ').trim();
     }
 
+    function textOrHtmlToReportHtml(textVal, htmlVal) {
+      if (typeof htmlVal === 'string' && htmlVal.trim() !== '') {
+        return sanitizeWordHtml(htmlVal);
+      }
+      return plainTextToHtml(textVal || '');
+    }
+
+    function normalizeManualDateInput(rawVal) {
+      const cleaned = String(rawVal || '').trim();
+      if (!cleaned || /^date\s+[àa]\s+pr[ée]ciser$/i.test(cleaned)) {
+        return 'Date à préciser';
+      }
+      const m = cleaned.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+      if (m) {
+        const dd = m[1].padStart(2, '0');
+        const mm = m[2].padStart(2, '0');
+        return `${dd}/${mm}/${m[3]}`;
+      }
+      return cleaned;
+    }
+
     function sanitizeWordHtml(rawHtml) {
       let htmlStr = String(rawHtml || '');
 
@@ -927,8 +965,18 @@ V. CONCLUSIONS
         return;
       }
 
+      const item = getCurrentCase();
+      if (!item) return;
+
       if (zone === 'mission' || zone === 'admin') {
         window.updateZoneEntryText(zone, fileName, textValue);
+        const list = zone === 'mission' ? item.missionEntries : item.adminEntries;
+        const entry = Array.isArray(list) ? list.find(e => e.fileName === fileName) : null;
+        if (entry) {
+          entry.textHtml = typeof htmlValue === 'string' && htmlValue.trim()
+            ? sanitizeWordHtml(htmlValue)
+            : plainTextToHtml(textValue);
+        }
         const containerId = zone === 'mission' ? 'mission-entries-preview' : 'admin-entries-preview';
         const container = document.getElementById(containerId);
         if (container) {
@@ -940,6 +988,14 @@ V. CONCLUSIONS
         }
       } else if (zone === 'medical') {
         window.updateMedicalEntrySummary(fileName, textValue);
+        const entry = Array.isArray(item.medicalEntries)
+          ? item.medicalEntries.find(e => e.fileName === fileName)
+          : null;
+        if (entry) {
+          entry.summaryHtml = typeof htmlValue === 'string' && htmlValue.trim()
+            ? sanitizeWordHtml(htmlValue)
+            : plainTextToHtml(textValue);
+        }
         const container = document.getElementById('option-a-preview');
         if (container) {
           container.querySelectorAll('[data-medical-file]').forEach(el => {
@@ -971,6 +1027,9 @@ V. CONCLUSIONS
       badgeEl.className = 'inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-600 text-white mb-1';
       document.getElementById('fs-piece-title').textContent = `Corps de l'expertise — ${item.title || 'Dossier'}`;
 
+      const dateBar = document.getElementById('fs-piece-date-bar');
+      if (dateBar) dateBar.classList.add('hidden');
+
       const fsTextarea = document.getElementById('fs-piece-textarea');
       const fsRich = document.getElementById('fs-piece-rich');
       fsTextarea.classList.add('hidden');
@@ -992,6 +1051,7 @@ V. CONCLUSIONS
       let badgeClass = '';
       let headerTitle = '';
       let currentText = '';
+      let currentHtml = '';
 
       if (zone === 'mission') {
         const idx = (item.missionEntries || []).findIndex(e => e.fileName === fileName);
@@ -1001,6 +1061,7 @@ V. CONCLUSIONS
         badgeClass = 'inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-600 text-white mb-1';
         headerTitle = `Pièce mission n° ${idx + 1} – ${entry.title || entry.fileName}`;
         currentText = entry.text || '';
+        currentHtml = textOrHtmlToReportHtml(currentText, entry.textHtml);
       } else if (zone === 'admin') {
         const idx = (item.adminEntries || []).findIndex(e => e.fileName === fileName);
         entry = idx >= 0 ? item.adminEntries[idx] : null;
@@ -1009,6 +1070,7 @@ V. CONCLUSIONS
         badgeClass = 'inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-600 text-white mb-1';
         headerTitle = `Pièce admin n° ${idx + 1}${entry.dateStr ? ' – ' + entry.dateStr : ''} – ${entry.title || entry.fileName}`;
         currentText = entry.text || '';
+        currentHtml = textOrHtmlToReportHtml(currentText, entry.textHtml);
       } else if (zone === 'medical') {
         const sorted = [...(item.medicalEntries || [])].sort((a, b) => (a.ts || Number.MAX_SAFE_INTEGER) - (b.ts || Number.MAX_SAFE_INTEGER));
         const idx = sorted.findIndex(e => e.fileName === fileName);
@@ -1018,25 +1080,44 @@ V. CONCLUSIONS
         badgeClass = 'inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-600 text-white mb-1';
         headerTitle = `Pièce n° ${idx + 1} – ${entry.dateStr || 'Date à préciser'} – ${entry.title || entry.fileName}`;
         currentText = entry.summary || '';
+        currentHtml = textOrHtmlToReportHtml(currentText, entry.summaryHtml);
       }
 
       clearTimeout(saveDebounceTimer);
-      state.fullscreenTarget = { zone, fileName, initialText: currentText };
+      state.fullscreenTarget = {
+        zone,
+        fileName,
+        initialText: currentText,
+        initialHtml: currentHtml,
+        initialDateStr: entry ? (entry.dateStr || '') : ''
+      };
 
       const badgeEl = document.getElementById('fs-piece-badge');
       badgeEl.textContent = badgeLabel;
       badgeEl.className = badgeClass;
       document.getElementById('fs-piece-title').textContent = headerTitle;
 
+      const dateBar = document.getElementById('fs-piece-date-bar');
+      const dateInput = document.getElementById('fs-piece-date-input');
+      if (dateBar && dateInput) {
+        if (zone === 'admin' || zone === 'medical') {
+          dateBar.classList.remove('hidden');
+          dateInput.value = entry.dateStr || '';
+        } else {
+          dateBar.classList.add('hidden');
+          dateInput.value = '';
+        }
+      }
+
       const fsTextarea = document.getElementById('fs-piece-textarea');
       const fsRich = document.getElementById('fs-piece-rich');
-      fsRich.classList.add('hidden');
-      fsTextarea.classList.remove('hidden');
-      fsTextarea.value = currentText;
+      fsTextarea.classList.add('hidden');
+      fsRich.classList.remove('hidden');
+      fsRich.innerHTML = currentHtml;
       updateFullscreenStats(currentText);
 
       document.getElementById('piece-fullscreen-modal').classList.remove('hidden');
-      setTimeout(() => fsTextarea.focus(), 30);
+      setTimeout(() => fsRich.focus(), 30);
     };
 
     window.handleFullscreenPieceInput = function(newText) {
@@ -1048,29 +1129,57 @@ V. CONCLUSIONS
       if (!item) return;
       if (zone === 'mission' || zone === 'admin') {
         const entry = (zone === 'mission' ? item.missionEntries : item.adminEntries)?.find(e => e.fileName === fileName);
-        if (entry) entry.text = newText;
+        if (entry) {
+          entry.text = newText;
+          entry.textHtml = plainTextToHtml(newText);
+        }
       } else if (zone === 'medical') {
         const entry = item.medicalEntries?.find(e => e.fileName === fileName);
-        if (entry) entry.summary = newText;
+        if (entry) {
+          entry.summary = newText;
+          entry.summaryHtml = plainTextToHtml(newText);
+        }
       }
     };
 
     window.handleFullscreenRichInput = function() {
-      if (!state.fullscreenTarget || state.fullscreenTarget.zone !== 'report') return;
+      if (!state.fullscreenTarget) return;
+      const { zone, fileName } = state.fullscreenTarget;
       const fsRich = document.getElementById('fs-piece-rich');
-      const htmlVal = fsRich.innerHTML;
+      const htmlVal = fsRich ? fsRich.innerHTML : '';
       const plainVal = extractPlainTextFromHtml(htmlVal);
       updateFullscreenStats(plainVal);
+
       const item = getCurrentCase();
-      if (item) {
+      if (!item) return;
+      if (zone === 'report') {
         item.reportBodyHtml = htmlVal;
         item.reportBody = plainVal;
+      } else if (zone === 'mission' || zone === 'admin') {
+        const entry = (zone === 'mission' ? item.missionEntries : item.adminEntries)?.find(e => e.fileName === fileName);
+        if (entry) {
+          entry.text = plainVal;
+          entry.textHtml = htmlVal;
+        }
+      } else if (zone === 'medical') {
+        const entry = item.medicalEntries?.find(e => e.fileName === fileName);
+        if (entry) {
+          entry.summary = plainVal;
+          entry.summaryHtml = htmlVal;
+        }
       }
     };
 
     window.clearFullscreenPieceText = function() {
       if (state.fullscreenTarget && state.fullscreenTarget.zone === 'report') {
         const fsRich = document.getElementById('fs-piece-rich');
+        fsRich.innerHTML = '';
+        window.handleFullscreenRichInput();
+        fsRich.focus();
+        return;
+      }
+      const fsRich = document.getElementById('fs-piece-rich');
+      if (fsRich && !fsRich.classList.contains('hidden')) {
         fsRich.innerHTML = '';
         window.handleFullscreenRichInput();
         fsRich.focus();
@@ -1086,22 +1195,49 @@ V. CONCLUSIONS
     window.confirmPieceFullscreen = async function() {
       if (!state.fullscreenTarget) return;
       const { zone, fileName } = state.fullscreenTarget;
+      const item = getCurrentCase();
+
       if (zone === 'report') {
         const finalHtml = document.getElementById('fs-piece-rich').innerHTML;
         const finalPlain = extractPlainTextFromHtml(finalHtml);
         applyPieceTextToStateAndUi('report', fileName, finalPlain, finalHtml);
       } else {
-        const finalText = document.getElementById('fs-piece-textarea').value;
-        applyPieceTextToStateAndUi(zone, fileName, finalText);
+        const fsRich = document.getElementById('fs-piece-rich');
+        const finalHtml = sanitizeWordHtml(fsRich ? fsRich.innerHTML : '');
+        const finalText = extractPlainTextFromHtml(finalHtml);
+        applyPieceTextToStateAndUi(zone, fileName, finalText, finalHtml);
+
+        if (item && (zone === 'admin' || zone === 'medical')) {
+          const dateInput = document.getElementById('fs-piece-date-input');
+          const normalizedDate = normalizeManualDateInput(dateInput ? dateInput.value : '');
+          const list = zone === 'admin' ? item.adminEntries : item.medicalEntries;
+          const targetEntry = Array.isArray(list) ? list.find(e => e.fileName === fileName) : null;
+
+          if (targetEntry) {
+            targetEntry.dateStr = normalizedDate;
+            targetEntry.dateManual = true;
+            if (zone === 'medical') {
+              targetEntry.ts = normalizedDate !== 'Date à préciser'
+                ? parseFrenchDateToTimestamp(normalizedDate)
+                : Number.MAX_SAFE_INTEGER;
+            }
+          }
+
+          if (zone === 'admin') {
+            renderZoneEntriesPreview('admin');
+          } else if (zone === 'medical') {
+            await window.generateOptionAChronology();
+          }
+        }
       }
-      const item = getCurrentCase();
+
       state.fullscreenTarget = null;
       document.getElementById('piece-fullscreen-modal').classList.add('hidden');
       if (item) {
         clearTimeout(saveDebounceTimer);
         await persistCaseToCloud(item);
       }
-      showToast('Modifications enregistrées');
+      showToast('Modifications et mise en page enregistrées');
     };
 
     window.cancelPieceFullscreen = function() {
@@ -1853,19 +1989,22 @@ V. CONCLUSIONS
         item.missionEntries.push({
           fileName,
           title: docTitle,
-          text: cleanText
+          text: cleanText,
+          textHtml: plainTextToHtml(cleanText)
         });
         item.missionDocTexts = item.missionDocTexts || {};
         item.missionDocTexts[fileName] = cleanText;
       } else if (zone === 'admin') {
         const dateStr = extractDocumentDate(cleanText);
+        const fallbackText = cleanText || `Pièce administrative : ${fileName}`;
         item.adminEntries = Array.isArray(item.adminEntries) ? item.adminEntries : [];
         item.adminEntries = item.adminEntries.filter(e => e.fileName !== fileName);
         item.adminEntries.push({
           fileName,
           dateStr,
           title: docTitle,
-          text: cleanText || `Pièce administrative : ${fileName}`
+          text: fallbackText,
+          textHtml: plainTextToHtml(fallbackText)
         });
       } else if (zone === 'medical') {
         const cleanSummary = cleanText.replace(/\s+/g, ' ').trim();
@@ -1881,7 +2020,8 @@ V. CONCLUSIONS
           dateStr,
           ts,
           title: docTitle,
-          summary: cleanSummary
+          summary: cleanSummary,
+          summaryHtml: plainTextToHtml(cleanSummary)
         });
       }
     }
@@ -1893,7 +2033,10 @@ V. CONCLUSIONS
       if (zone === 'mission') {
         item.missionEntries = Array.isArray(item.missionEntries) ? item.missionEntries : [];
         const entry = item.missionEntries.find(e => e.fileName === fileName);
-        if (entry) entry.text = newText;
+        if (entry) {
+          entry.text = newText;
+          entry.textHtml = plainTextToHtml(newText);
+        }
         item.missionDocTexts = item.missionDocTexts || {};
         item.missionDocTexts[fileName] = newText;
         const missionBox = document.getElementById('mission-text');
@@ -1904,7 +2047,10 @@ V. CONCLUSIONS
       } else if (zone === 'admin') {
         item.adminEntries = Array.isArray(item.adminEntries) ? item.adminEntries : [];
         const entry = item.adminEntries.find(e => e.fileName === fileName);
-        if (entry) entry.text = newText;
+        if (entry) {
+          entry.text = newText;
+          entry.textHtml = plainTextToHtml(newText);
+        }
         const adminBox = document.getElementById('admin-text');
         if (adminBox) {
           adminBox.value = item.adminEntries.map(e => e.text).filter(Boolean).join('\n\n');
@@ -2180,7 +2326,10 @@ V. CONCLUSIONS
         previewEl.querySelectorAll('[data-zone-file]').forEach(el => {
           const fname = el.getAttribute('data-zone-file');
           const entry = item.missionEntries.find(e => e.fileName === fname);
-          if (entry) entry.text = el.value;
+          if (entry && entry.text !== el.value) {
+            entry.text = el.value;
+            entry.textHtml = plainTextToHtml(el.value);
+          }
         });
         const joined = item.missionEntries.map(e => e.text).filter(Boolean).join('\n\n');
         document.getElementById('mission-text').value = joined;
@@ -2234,28 +2383,53 @@ V. CONCLUSIONS
       showToast('Identité insérée dans la trame');
     };
 
+    function stripLeadingQuestionPrefix(line) {
+      return String(line || '')
+        .replace(/^\s*(?:question\s*(?:n[°o]?\s*)?\d+\s*[:.\-–—)\]]\s*)/i, '')
+        .replace(/^\s*(?:\d+\s*[.)\-–—\]])\s*/, '')
+        .replace(/^\s*(?:[a-zA-Z]\s*[.)\]])\s*/, '')
+        .replace(/^\s*[-•*–—]+\s*/, '')
+        .trim();
+    }
+
     function extractQuestionsFromText(rawText) {
-      const clean = (rawText || '').replace(/\r\n/g, '\n').trim();
-      if (!clean) return [];
+      const normalized = String(rawText || '')
+        .replace(/\r\n/g, '\n')
+        .replace(/\u00a0/g, ' ')
+        .trim();
+      if (!normalized) return [];
 
-      const chunks = [];
-      clean.split(/\n+/).forEach(line => {
-        const trimmed = line.trim();
-        if (!trimmed) return;
-        const qSplit = trimmed.split(/(?<=\?)\s+/);
-        qSplit.forEach(part => {
-          const p = part.trim();
-          if (p) chunks.push(p);
-        });
-      });
+      const rawSegments = normalized
+        .split(/\n+|(?=(?:^|\s)(?:question\s*(?:n[°o]?\s*)?\d+\s*[:.\-–—)\]]|\d+\s*[.)]\s+))/i)
+        .map(s => s.trim())
+        .filter(Boolean);
 
-      const questionRegex = /(\?|^(?:dire\s+si|préciser|preciser|indiquer|rechercher|évaluer|evaluer|fixer|déterminer|determiner|décrire|decrire|quel(?:le|s)?|comment|pourquoi|dans\s+quelle\s+mesure|est-ce\s+que|faut-il)\b)/i;
+      const questionStarterRegex = /^(?:dire\s+si|pr[ée]ciser|indiquer|rechercher|[ée]valuer|fixer|d[ée]terminer|d[ée]crire|examiner|appr[ée]cier|chiffrer|qualifier|quel(?:le|les|s)?|comment|pourquoi|dans\s+quelle\s+mesure|est-ce\s+que|faut-il)\b/i;
 
-      const found = chunks
-        .filter(c => questionRegex.test(c.replace(/^[-•*\d.)]+\s*/, '')))
-        .map(c => c.replace(/^[-•*\d.)]+\s*/, '').trim());
+      const noiseLineRegex = /^(?:mission\s+de\s+l['’]expert|la\s+mission|ordonnance|assignation|tribunal|cour\s+d['’]appel|monsieur|madame|m\.|mme|demeurant|objet\s*:|pi[èe]ces\s*:|frais\s+et\s+d[ée]pens|rapport\s+d['’]expertise)/i;
 
-      return found.length > 0 ? found : chunks.map(c => c.replace(/^[-•*\d.)]+\s*/, '').trim());
+      const cleanedQuestions = [];
+
+      for (const seg of rawSegments) {
+        const subParts = seg.includes('?')
+          ? seg.split(/(?<=\?)\s+/).map(p => p.trim()).filter(Boolean)
+          : [seg];
+
+        for (const part of subParts) {
+          const cleaned = stripLeadingQuestionPrefix(part);
+          if (!cleaned || cleaned.length < 6) continue;
+          if (noiseLineRegex.test(cleaned) && !cleaned.endsWith('?')) continue;
+
+          const hasExplicitPrefix = /^(?:question\s*(?:n[°o]?\s*)?\d+\s*[:.\-–—)\]]|\d+\s*[.)]\s+)/i.test(part.trim());
+          const looksLikeQuestion = cleaned.endsWith('?') || questionStarterRegex.test(cleaned) || hasExplicitPrefix;
+
+          if (looksLikeQuestion) {
+            cleanedQuestions.push(cleaned);
+          }
+        }
+      }
+
+      return [...new Map(cleanedQuestions.map(q => [q.toLowerCase(), q])).values()];
     }
 
     window.extractQuestionsFromMission = async function() {
@@ -2265,14 +2439,14 @@ V. CONCLUSIONS
       const extracted = extractQuestionsFromText(sourceText);
 
       if (!extracted.length) {
-        return showToast('Déposez un PDF ou collez le texte de la mission');
+        return showToast('Aucune question détectée dans la mission');
       }
 
       const formatted = extracted.map((q, idx) => `Question ${idx + 1} : ${q}`).join('\n');
       document.getElementById('mission-questions-list').value = formatted;
       item.missionQuestionsText = formatted;
       await persistCaseToCloud(item);
-      showToast(`${extracted.length} question(s) récupérée(s) dans la mission`);
+      showToast(`${extracted.length} question(s) numérotée(s) proprement`);
     };
 
     window.addManualQuestion = async function() {
@@ -2302,8 +2476,15 @@ V. CONCLUSIONS
         return showToast('Aucune question à insérer');
       }
 
-      const qLines = qText.split('\n').map(l => l.trim()).filter(Boolean);
-      const qaHtml = qLines.map(q => `<p><strong>${escapeHtml(q)}</strong></p><p>Réponse : </p><p><br></p>`).join('');
+      const qLines = qText
+        .split('\n')
+        .map(l => stripLeadingQuestionPrefix(l))
+        .filter(Boolean)
+        .map((q, idx) => `Question ${idx + 1} : ${q}`);
+
+      const qaHtml = qLines
+        .map(q => `<p><strong>${escapeHtml(q)}</strong></p><p>Réponse : </p><p><br></p>`)
+        .join('');
 
       const reportEl = document.getElementById('report-body');
       insertHtmlIntoReportUnderHeading(
@@ -2316,7 +2497,7 @@ V. CONCLUSIONS
       item.reportBodyHtml = reportEl.innerHTML;
       item.reportBody = extractPlainTextFromHtml(reportEl.innerHTML);
       await persistCaseToCloud(item);
-      showToast('Questions et emplacements de réponse insérés');
+      showToast(`${qLines.length} question(s) insérée(s) avec numérotation alignée`);
     };
 
     window.injectAdminIntoReport = async function() {
@@ -2324,38 +2505,48 @@ V. CONCLUSIONS
       if (!item) return;
 
       const previewEl = document.getElementById('admin-entries-preview');
-      let adminLines = [];
+      let blocksHtml = [];
 
       if (previewEl && Array.isArray(item.adminEntries) && item.adminEntries.length > 0) {
         previewEl.querySelectorAll('[data-zone-file]').forEach(el => {
           const fname = el.getAttribute('data-zone-file');
           const entry = item.adminEntries.find(e => e.fileName === fname);
-          if (entry) entry.text = el.value.trim();
+          if (entry && entry.text !== el.value) {
+            entry.text = el.value.trim();
+            entry.textHtml = plainTextToHtml(entry.text);
+          }
         });
-        adminLines = item.adminEntries
-          .filter(e => (e.text || '').trim())
-          .map((e, idx) => `• Pièce admin n° ${idx + 1} – ${e.dateStr || 'Date à préciser'} – ${e.title} : ${e.text.replace(/\s+/g, ' ').trim()}`);
+
+        blocksHtml = item.adminEntries
+          .filter(e => (e.text || '').trim() || (e.textHtml || '').trim())
+          .map((e, idx) => {
+            const header = `• Pièce admin n° ${idx + 1} – ${e.dateStr || 'Date à préciser'} – ${e.title}`;
+            const bodyHtml = textOrHtmlToReportHtml(e.text, e.textHtml);
+            return `<p><strong>${escapeHtml(header)}</strong></p>${bodyHtml}`;
+          });
+
         document.getElementById('admin-text').value = item.adminEntries.map(e => e.text).filter(Boolean).join('\n\n');
         item.adminText = document.getElementById('admin-text').value;
       } else {
         const manualAdmin = (document.getElementById('admin-text').value || '').trim();
         item.adminText = manualAdmin;
-        adminLines = [manualAdmin, ...(item.adminFiles || []).map(f => `• Pièce administrative : ${f}`)].filter(Boolean);
+        const lines = [manualAdmin, ...(item.adminFiles || []).map(f => `• Pièce administrative : ${f}`)].filter(Boolean);
+        if (lines.length) blocksHtml = [plainTextToHtml(lines.join('\n'))];
       }
 
-      if (!adminLines.length) return showToast('Rien à insérer en Administratif');
-      const adminHtml = plainTextToHtml(adminLines.join('\n'));
+      if (!blocksHtml.length) return showToast('Rien à insérer en Administratif');
+
       const reportEl = document.getElementById('report-body');
       insertHtmlIntoReportUnderHeading(
         reportEl,
         /^I\.\s*.*(ADMINISTRATIFS|CONDITIONS)/i,
-        adminHtml,
+        blocksHtml.join('<p><br></p>'),
         '<p><br></p><p><strong>PIÈCES ADMINISTRATIVES</strong></p>'
       );
       item.reportBodyHtml = reportEl.innerHTML;
       item.reportBody = extractPlainTextFromHtml(reportEl.innerHTML);
       await persistCaseToCloud(item);
-      showToast('Éléments administratifs nettoyés insérés');
+      showToast('Éléments administratifs insérés avec leur mise en page');
     };
 
     function parseFrenchDateToTimestamp(dateStr) {
@@ -2370,6 +2561,7 @@ V. CONCLUSIONS
       const entry = item.medicalEntries.find(e => e.fileName === fileName);
       if (entry) {
         entry.summary = newText;
+        entry.summaryHtml = plainTextToHtml(newText);
         entry.editedManually = true;
       }
       const medBox = document.getElementById('medical-raw-input');
@@ -2392,8 +2584,9 @@ V. CONCLUSIONS
         previewEl.querySelectorAll('[data-medical-file]').forEach(el => {
           const fname = el.getAttribute('data-medical-file');
           const entry = item.medicalEntries.find(e => e.fileName === fname);
-          if (entry) {
+          if (entry && entry.summary !== el.value.trim()) {
             entry.summary = el.value.trim();
+            entry.summaryHtml = plainTextToHtml(entry.summary);
             entry.editedManually = true;
           }
         });
@@ -2409,15 +2602,25 @@ V. CONCLUSIONS
         const ts = dateStr !== 'Date à préciser'
           ? parseFrenchDateToTimestamp(dateStr)
           : Number.MAX_SAFE_INTEGER;
+        const cleanSummary = raw.replace(/\s+/g, ' ').trim();
         entries.push({
           fileName: 'Document médical',
           dateStr,
           ts,
           title: 'Pièce médicale',
-          summary: raw.replace(/\s+/g, ' ').trim(),
+          summary: cleanSummary,
+          summaryHtml: plainTextToHtml(cleanSummary),
           editedManually: true
         });
       }
+
+      entries.forEach(entry => {
+        const dStr = entry.dateStr || 'Date à préciser';
+        entry.dateStr = dStr;
+        entry.ts = dStr !== 'Date à préciser'
+          ? parseFrenchDateToTimestamp(dStr)
+          : Number.MAX_SAFE_INTEGER;
+      });
 
       entries.sort((a, b) => (a.ts || Number.MAX_SAFE_INTEGER) - (b.ts || Number.MAX_SAFE_INTEGER));
       item.medicalEntries = entries;
@@ -2462,7 +2665,7 @@ V. CONCLUSIONS
               <button
                 type="button"
                 onclick="openPieceFullscreen('medical', '${safeFileJs}')"
-                title="Afficher cette pièce en pleine page"
+                title="Afficher cette pièce et sa date en pleine page"
                 class="shrink-0 px-2 py-0.5 rounded border text-[11px] font-semibold transition text-amber-800 bg-amber-50 hover:bg-amber-100 border-amber-200"
               >⤢ Plein écran</button>
             </div>
@@ -2471,7 +2674,7 @@ V. CONCLUSIONS
               data-medical-file="${safeFileAttr}"
               ondblclick="openPieceFullscreen('medical', '${safeFileJs}')"
               oninput="updateMedicalEntrySummary('${safeFileJs}', this.value)"
-              title="Double-cliquez pour afficher toute la pièce en pleine page"
+              title="Double-cliquez pour afficher toute la pièce et modifier sa date"
               class="w-full rounded border border-slate-200 bg-slate-50 focus:bg-white p-2 text-xs text-slate-800 focus:ring-2 focus:ring-amber-500 outline-none resize-y"
             >${escapeHtml(entry.summary || '')}</textarea>
           </div>
@@ -2483,15 +2686,16 @@ V. CONCLUSIONS
       const item = getCurrentCase();
       if (!item) return;
       await window.generateOptionAChronology();
-      const lines = item.optionALines || [];
-      if (!lines.length) return showToast('Aucune pièce médicale à injecter');
 
-      const medHtml = lines.map(line => {
-        const m = line.match(/^(•\s*Pièce n° \d+ – [^–]+ – [^\:]+)(\s*:\s*)(.*)$/);
-        if (m) {
-          return `<p><strong>${escapeHtml(m[1])}</strong>${escapeHtml(m[2])}${escapeHtml(m[3])}</p>`;
-        }
-        return `<p>${escapeHtml(line)}</p>`;
+      const sortedEntries = [...(item.medicalEntries || [])]
+        .sort((a, b) => (a.ts || Number.MAX_SAFE_INTEGER) - (b.ts || Number.MAX_SAFE_INTEGER));
+
+      if (!sortedEntries.length) return showToast('Aucune pièce médicale à injecter');
+
+      const medHtml = sortedEntries.map((entry, index) => {
+        const header = `• Pièce n° ${index + 1} – ${entry.dateStr || 'Date à préciser'} – ${entry.title}`;
+        const bodyHtml = textOrHtmlToReportHtml(entry.summary, entry.summaryHtml);
+        return `<p><strong>${escapeHtml(header)}</strong></p>${bodyHtml}`;
       }).join('');
 
       const reportEl = document.getElementById('report-body');
@@ -2504,7 +2708,7 @@ V. CONCLUSIONS
       item.reportBodyHtml = reportEl.innerHTML;
       item.reportBody = extractPlainTextFromHtml(reportEl.innerHTML);
       await persistCaseToCloud(item);
-      showToast('Version éditée de la chronologie médicale injectée');
+      showToast('Chronologie médicale injectée avec la mise en page conservée');
     };
 
     window.updateWordFont = function() {
