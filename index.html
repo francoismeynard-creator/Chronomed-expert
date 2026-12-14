@@ -257,7 +257,7 @@
 
   <!-- VUE 2 : ESPACE DE TRAVAIL EN 4 RECTANGLES -->
   <main id="view-workspace" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-5">
-    <div class="bg-white rounded-xl border border-slate-200 p-3.5 mb-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+    <div class="bg-white rounded-xl border border-slate-200 p-3.5 mb-3 flex flex-wrap items-center justify-between gap-4 shadow-sm">
       <div class="flex items-center gap-3 flex-1 min-w-[260px]">
         <span id="active-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">Judiciaire</span>
         <input id="case-title-input" type="text" oninput="updateCurrentCaseField('title', this.value)" placeholder="Intitulé du dossier (ex. : M. X c/ Assureur)" class="text-base font-bold text-slate-900 bg-transparent border-b border-transparent focus:border-blue-500 focus:outline-none w-full" />
@@ -265,6 +265,32 @@
       <div class="flex items-center gap-2 text-xs text-slate-500">
         <span id="save-indicator" class="text-emerald-600 font-medium">✓ Synchronisé</span>
         <button type="button" onclick="deleteCurrentCase()" class="ml-2 text-red-600 hover:text-red-800 font-medium px-2 py-1 rounded hover:bg-red-50 transition">Supprimer</button>
+      </div>
+    </div>
+
+    <!-- CADRE DES DATES : RÉALISATION À GAUCHE / ENVOI À DROITE -->
+    <div class="bg-white rounded-xl border border-slate-200 px-4 py-3 mb-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <label for="case-realization-date" class="text-xs font-bold text-slate-800">
+          Date de réalisation de l'expertise
+        </label>
+        <input
+          id="case-realization-date"
+          type="date"
+          onchange="updateCurrentCaseField('realizationDate', this.value)"
+          class="rounded-lg border border-slate-300 bg-slate-50 focus:bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none"
+        />
+      </div>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:border-l sm:border-slate-200 sm:pl-4">
+        <label for="case-sending-date" class="text-xs font-bold text-slate-800">
+          Date d'envoi de l'expertise
+        </label>
+        <input
+          id="case-sending-date"
+          type="date"
+          onchange="updateCurrentCaseField('sendingDate', this.value)"
+          class="rounded-lg border border-slate-300 bg-slate-50 focus:bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none"
+        />
       </div>
     </div>
 
@@ -293,7 +319,7 @@
         <!-- PIÈCES MODIFIABLES DE LA MISSION -->
         <div id="mission-entries-preview" class="mt-3 bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm text-slate-800 space-y-2 max-h-52 overflow-y-auto"></div>
 
-        <!-- MODE STANDARD -->
+        <!-- MODE STANDARD (JUDICIAIRE / ASSURANCE) -->
         <div id="mission-questions-mode" class="mt-3 flex flex-col">
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="extractQuestionsFromMission()" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
@@ -311,6 +337,18 @@
             </div>
             <textarea id="mission-questions-list" rows="4" oninput="updateCurrentCaseField('missionQuestionsText', this.value)" placeholder="Les questions extraites apparaîtront ici (une question par ligne)..." class="w-full rounded-lg border border-blue-200 bg-white p-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none resize-y"></textarea>
           </div>
+        </div>
+
+        <!-- MODE MÉDICO-ADMINISTRATIF : TRANSFERT DES QUESTIONS VERS LE RECTANGLE 2/4 -->
+        <div id="mission-medico-mode" class="hidden mt-3 flex flex-col">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="transferMissionQuestionsToAdminRect()" class="bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+              Récupérer les questions vers le Rectangle 2/4 (Administratif) →
+            </button>
+          </div>
+          <p class="text-[11px] text-amber-800 mt-2">
+            En Médico-administratif, les questions de mission sont récupérées dans le <strong>Rectangle 2/4</strong> pour les réponses strictement administratives.
+          </p>
         </div>
 
         <!-- MODE TUTELLE -->
@@ -334,12 +372,12 @@
         </div>
       </section>
 
-      <!-- RECTANGLE 2 : DOCUMENTS ADMINISTRATIFS -->
+      <!-- RECTANGLE 2 : DOCUMENTS ADMINISTRATIFS / RÉPONSES ADMINISTRATIVES (MÉDICO-ADMIN) -->
       <section id="admin-drop-zone" class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-sm flex flex-col transition">
         <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
           <div>
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Rectangle 2 / 4</span>
-            <h2 class="text-base font-bold text-slate-900">Documents Administratifs</h2>
+            <h2 id="admin-rect-title" class="text-base font-bold text-slate-900">Documents Administratifs</h2>
           </div>
           <label class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">
             + Déposer pièces admin
@@ -349,11 +387,38 @@
 
         <div id="admin-files" class="space-y-2 mb-3"></div>
 
-        <label class="text-xs font-semibold text-slate-700 mb-1">Glissez un PDF administratif (convocation, AR, attestation, courrier) ou saisissez vos notes</label>
+        <label id="admin-input-label" class="text-xs font-semibold text-slate-700 mb-1">Glissez un PDF administratif (convocation, AR, attestation, courrier) ou saisissez vos notes</label>
         <textarea id="admin-text" rows="4" oninput="updateCurrentCaseField('adminText', this.value)" placeholder="Listez ou collez les éléments administratifs (date de convocation, pièces d'identité, attestations employeur, courriers des parties)..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none resize-y"></textarea>
 
         <!-- PIÈCES MODIFIABLES ADMINISTRATIVES -->
         <div id="admin-entries-preview" class="mt-3 bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm text-slate-800 space-y-2 max-h-52 overflow-y-auto"></div>
+
+        <!-- BLOC QUESTIONS & RÉPONSES ADMINISTRATIVES (MÉDICO-ADMINISTRATIF) -->
+        <div id="admin-medico-questions-panel" class="hidden mt-3 bg-amber-50/60 border border-amber-200 rounded-xl p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold text-amber-950">Questions de mission — Réponse uniquement administrative</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="transferMissionQuestionsToAdminRect()" class="bg-amber-600 hover:bg-amber-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">
+                Récupérer questions mission
+              </button>
+              <button type="button" onclick="addManualAdminQuestion()" class="text-xs font-semibold text-amber-800 hover:text-amber-950">
+                + Question
+              </button>
+            </div>
+          </div>
+          <textarea
+            id="admin-medico-questions-list"
+            rows="4"
+            oninput="updateCurrentCaseField('adminMedicoQuestionsText', this.value)"
+            placeholder="Les questions de la mission apparaîtront ici pour rédiger la réponse purement administrative..."
+            class="w-full rounded-lg border border-amber-200 bg-white p-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-amber-500 outline-none resize-y"
+          ></textarea>
+          <div class="mt-2 flex flex-wrap gap-2">
+            <button type="button" onclick="injectAdminQuestionsIntoReport()" class="bg-amber-700 hover:bg-amber-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+              Insérer questions & réponses admin dans le rapport →
+            </button>
+          </div>
+        </div>
 
         <button type="button" onclick="injectAdminIntoReport()" class="mt-3 self-start bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition">
           Insérer les éléments admin dans le rapport →
@@ -633,9 +698,9 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const TEMPLATES_DOC_ID = 'config_default_templates_v16';
-    const LOCAL_FALLBACK_KEY = 'chronomed_expert_local_cache_v16';
-    const LOCAL_TEMPLATES_KEY = 'chronomed_expert_template_items_v16';
+    const TEMPLATES_DOC_ID = 'config_default_templates_v17';
+    const LOCAL_FALLBACK_KEY = 'chronomed_expert_local_cache_v17';
+    const LOCAL_TEMPLATES_KEY = 'chronomed_expert_template_items_v17';
 
     const DEFAULT_TEMPLATE_ITEMS = [
       {
@@ -700,9 +765,25 @@ I. ÉLÉMENTS ADMINISTRATIFS ET PROFESSIONNELS
 
 II. HISTORIQUE MÉDICAL CHRONOLOGIQUE
 
-III. QUESTIONS POSÉES ET AVIS MÉDICO-ADMINISTRATIF
+III. EXAMEN CLINIQUE
 
-IV. CONCLUSIONS
+IV. DISCUSSION ET AVIS MÉDICO-ADMINISTRATIFS
+
+V. CONCLUSIONS MÉDICALES
+
+VI. CONCLUSIONS ADMINISTRATIVES
+`
+      },
+      {
+        id: 'tpl-default-medico-clinique',
+        title: 'Trame Examen Clinique — Médico-administratif',
+        expertiseType: 'Médico-administratif',
+        role: 'snippet',
+        content: `EXAMEN CLINIQUE
+- Poids / Taille / Latéralité :
+- État général et attitude spontanée :
+- Examen clinique ciblé :
+- Retentissement fonctionnel et professionnel constaté :
 `
       },
       {
@@ -1937,7 +2018,7 @@ V. CONCLUSIONS
               <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 shrink-0">${escapeHtml(c.type)}</span>
               <span class="font-semibold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(c.title || 'Dossier sans titre')}</span>
             </div>
-            <p class="text-[11px] text-slate-500 mt-0.5 truncate">Mis à jour : ${escapeHtml(c.updatedAt || '')} ${c.lastEditedBy ? '• ' + escapeHtml(c.lastEditedBy) : ''}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5 truncate">Mis à jour : ${escapeHtml(c.updatedAt || '')} ${c.realizationDate ? '• Réalisation : ' + escapeHtml(c.realizationDate) : ''} ${c.lastEditedBy ? '• ' + escapeHtml(c.lastEditedBy) : ''}</p>
           </div>
           <span class="text-xs font-semibold text-blue-600 shrink-0">Ouvrir →</span>
         </div>
@@ -1954,6 +2035,8 @@ V. CONCLUSIONS
         id: 'case-' + Date.now(),
         type,
         title: `Nouvelle expertise (${type})`,
+        realizationDate: '',
+        sendingDate: '',
         updatedAt: new Date().toLocaleDateString('fr-FR'),
         updatedAtTimestamp: Date.now(),
         missionFiles: [],
@@ -1965,6 +2048,7 @@ V. CONCLUSIONS
         adminFiles: [],
         adminEntries: [],
         adminText: '',
+        adminMedicoQuestionsText: '',
         medicalFiles: [],
         medicalEntries: [],
         medicalRaw: '',
@@ -2020,6 +2104,8 @@ V. CONCLUSIONS
       document.getElementById('active-badge').textContent = item.type;
 
       const isTutelle = item.type === 'Tutelle';
+      const isMedico = item.type === 'Médico-administratif';
+
       document.getElementById('mission-rect-title').textContent = isTutelle
         ? "La Mission (Identité de la personne à protéger)"
         : "La Mission (Questions posées)";
@@ -2027,11 +2113,26 @@ V. CONCLUSIONS
         ? "Glissez un PDF (texte ou scan) sur ce rectangle, cliquez sur le bouton ci-dessus ou collez la demande"
         : "Glissez un PDF (texte ou scan) sur ce rectangle, cliquez sur le bouton ci-dessus ou collez le texte de la mission";
 
-      document.getElementById('mission-questions-mode').classList.toggle('hidden', isTutelle);
+      document.getElementById('mission-questions-mode').classList.toggle('hidden', isTutelle || isMedico);
+      document.getElementById('mission-medico-mode').classList.toggle('hidden', !isMedico);
       document.getElementById('mission-tutelle-mode').classList.toggle('hidden', !isTutelle);
+
+      document.getElementById('admin-rect-title').textContent = isMedico
+        ? "Documents & Réponses Administratifs"
+        : "Documents Administratifs";
+      document.getElementById('admin-input-label').textContent = isMedico
+        ? "Pièces administratives / professionnelles et réponses purement administratives aux questions de la mission"
+        : "Glissez un PDF administratif (convocation, AR, attestation, courrier) ou saisissez vos notes";
+      document.getElementById('admin-medico-questions-panel').classList.toggle('hidden', !isMedico);
 
       if (document.activeElement !== document.getElementById('case-title-input')) {
         document.getElementById('case-title-input').value = item.title || '';
+      }
+      if (document.activeElement !== document.getElementById('case-realization-date')) {
+        document.getElementById('case-realization-date').value = item.realizationDate || '';
+      }
+      if (document.activeElement !== document.getElementById('case-sending-date')) {
+        document.getElementById('case-sending-date').value = item.sendingDate || '';
       }
       if (document.activeElement !== document.getElementById('mission-text')) {
         document.getElementById('mission-text').value = item.missionText || '';
@@ -2044,6 +2145,9 @@ V. CONCLUSIONS
       }
       if (document.activeElement !== document.getElementById('admin-text')) {
         document.getElementById('admin-text').value = item.adminText || '';
+      }
+      if (document.activeElement !== document.getElementById('admin-medico-questions-list')) {
+        document.getElementById('admin-medico-questions-list').value = item.adminMedicoQuestionsText || '';
       }
       if (document.activeElement !== document.getElementById('medical-raw-input')) {
         document.getElementById('medical-raw-input').value = item.medicalRaw || '';
@@ -2400,6 +2504,8 @@ V. CONCLUSIONS
         if (extractedCount > 0) {
           if (item.type === 'Tutelle') {
             await window.extractIdentityFromMission();
+          } else if (item.type === 'Médico-administratif') {
+            await window.transferMissionQuestionsToAdminRect();
           } else {
             await window.extractQuestionsFromMission();
           }
@@ -2458,6 +2564,10 @@ V. CONCLUSIONS
           } else {
             document.getElementById('mission-identity-box').value = '';
             item.missionIdentityText = '';
+          }
+        } else if (item.type === 'Médico-administratif') {
+          if (item.missionText.trim()) {
+            await window.transferMissionQuestionsToAdminRect();
           }
         } else {
           if (item.missionText.trim()) {
@@ -2669,6 +2779,76 @@ V. CONCLUSIONS
       showToast(`${extracted.length} question(s) numérotée(s) proprement`);
     };
 
+    window.transferMissionQuestionsToAdminRect = async function() {
+      const item = getCurrentCase();
+      if (!item) return;
+      const sourceText = getCleanedMissionText(item);
+      const extracted = extractQuestionsFromText(sourceText);
+
+      if (!extracted.length) {
+        return showToast('Aucune question détectée dans la mission');
+      }
+
+      const formatted = extracted.map((q, idx) => `Question ${idx + 1} : ${q}`).join('\n');
+      item.missionQuestionsText = formatted;
+      item.adminMedicoQuestionsText = formatted;
+      const adminQBox = document.getElementById('admin-medico-questions-list');
+      if (adminQBox) adminQBox.value = formatted;
+      await persistCaseToCloud(item);
+      showToast(`${extracted.length} question(s) récupérée(s) dans le Rectangle 2/4 (Administratif)`);
+    };
+
+    window.addManualAdminQuestion = async function() {
+      const item = getCurrentCase();
+      if (!item) return;
+      const box = document.getElementById('admin-medico-questions-list');
+      const currentLines = (box.value || '').split('\n').map(l => l.trim()).filter(Boolean);
+      const nextNum = currentLines.length + 1;
+      currentLines.push(`Question ${nextNum} : `);
+      box.value = currentLines.join('\n');
+      item.adminMedicoQuestionsText = box.value;
+      await persistCaseToCloud(item);
+      box.focus();
+    };
+
+    window.injectAdminQuestionsIntoReport = async function() {
+      const item = getCurrentCase();
+      if (!item) return;
+      let qText = (document.getElementById('admin-medico-questions-list').value || '').trim();
+
+      if (!qText && getCleanedMissionText(item)) {
+        await window.transferMissionQuestionsToAdminRect();
+        qText = (document.getElementById('admin-medico-questions-list').value || '').trim();
+      }
+
+      if (!qText) {
+        return showToast('Aucune question administrative à insérer');
+      }
+
+      const qLines = qText
+        .split('\n')
+        .map(l => stripLeadingQuestionPrefix(l))
+        .filter(Boolean)
+        .map((q, idx) => `Question ${idx + 1} : ${q}`);
+
+      const qaHtml = qLines
+        .map(q => `<p><strong>${escapeHtml(q)}</strong></p><p>Réponse administrative : </p><p><br></p>`)
+        .join('');
+
+      const reportEl = document.getElementById('report-body');
+      insertHtmlIntoReportUnderHeading(
+        reportEl,
+        /^(?:IV\.|QUESTIONS|DISCUSSION ET AVIS)/i,
+        qaHtml,
+        '<p><br></p><p><strong>RÉPONSES ADMINISTRATIVES</strong></p>'
+      );
+
+      item.reportBodyHtml = reportEl.innerHTML;
+      item.reportBody = extractPlainTextFromHtml(reportEl.innerHTML);
+      await persistCaseToCloud(item);
+      showToast(`${qLines.length} question(s) insérée(s) avec réponse administrative`);
+    };
+
     window.addManualQuestion = async function() {
       const item = getCurrentCase();
       if (!item) return;
@@ -2709,7 +2889,7 @@ V. CONCLUSIONS
       const reportEl = document.getElementById('report-body');
       insertHtmlIntoReportUnderHeading(
         reportEl,
-        /^[IVX]+\.\s*.*(QUESTIONS|AVIS)/i,
+        /^[IVX]+\.\s*.*(QUESTIONS|AVIS|DISCUSSION)/i,
         qaHtml,
         '<p><br></p><p><strong>QUESTIONS DE LA MISSION ET RÉPONSES</strong></p>'
       );
