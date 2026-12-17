@@ -261,6 +261,24 @@ function extractQuestionsFromText(rawText) {
   return [...new Map(cleanedQuestions.map(q => [q.toLowerCase(), q])).values()];
 }
 
+function buildReportItemsHtml(rawQuestions) {
+  const cleanQs = rawQuestions
+    .map(q => stripLeadingQuestionPrefix(q))
+    .filter(Boolean);
+
+  const questionsBlock = cleanQs.length
+    ? cleanQs.map((q, idx) => `<p>${idx + 1}. ${escapeHtml(q)}</p><p>Réponse : </p>`).join('')
+    : `<p>Réponse : </p>`;
+
+  return [
+    `<p><strong>Item 1 : Éléments professionnels</strong></p><p><br></p>`,
+    `<p><strong>Item 2 : Historique médical chronologique</strong></p><p><br></p>`,
+    `<p><strong>Item 3 : Examen clinique</strong></p><p><br></p>`,
+    `<p><strong>Item 4 : Discussion</strong></p><p><br></p>`,
+    `<p><strong>Item 5 : Questions posées et avis médico-administratif</strong></p>${questionsBlock}<p><br></p>`
+  ].join('');
+}
+
 window.extractIdentityFromMission = async () => {
   const item = getCurrentCase();
   if (!item) return;
@@ -340,22 +358,14 @@ window.insertMissionQuestionsIntoConclusions = async () => {
   const qLines = extracted.map((q, idx) => `Question ${idx + 1} : ${q}`);
   item.missionQuestionsText = qLines.join('\n');
 
-  const qaHtml = qLines
-    .map(q => `<p><strong>${escapeHtml(q)}</strong></p><p>Réponse : </p><p><br></p>`)
-    .join('');
-
+  const itemsHtml = buildReportItemsHtml(extracted);
   const reportEl = document.getElementById('report-body');
-  insertHtmlIntoReportUnderHeading(
-    reportEl,
-    /^(?:[IVX]+\.\s*)?CONCLUSIONS?/i,
-    qaHtml,
-    '<p><br></p><p><strong>CONCLUSIONS</strong></p>'
-  );
+  reportEl.innerHTML = `${reportEl.innerHTML}${itemsHtml}`;
 
   item.reportBodyHtml = reportEl.innerHTML;
   item.reportBody = extractPlainTextFromHtml(reportEl.innerHTML);
   await persistCaseToCloud(item);
-  showToast(`${qLines.length} question(s) insérée(s) au niveau des Conclusions (Rectangle 4/4)`);
+  showToast('Items 1 à 5 insérés dans le rapport');
 };
 
 window.addManualQuestion = async () => {
@@ -376,14 +386,14 @@ window.injectQuestionsIntoReport = async () => {
   let qText = (document.getElementById('mission-questions-list').value || '').trim();
   if (!qText && getCleanedMissionText(item)) { await window.extractQuestionsFromMission(); qText = (document.getElementById('mission-questions-list').value || '').trim(); }
   if (!qText) return showToast('Aucune question à insérer');
-  const qLines = qText.split('\n').map(l => stripLeadingQuestionPrefix(l)).filter(Boolean).map((q, idx) => `Question ${idx + 1} : ${q}`);
-  const qaHtml = qLines.map(q => `<p><strong>${escapeHtml(q)}</strong></p><p>Réponse : </p><p><br></p>`).join('');
+  const qLines = qText.split('\n').map(l => stripLeadingQuestionPrefix(l)).filter(Boolean);
+  const itemsHtml = buildReportItemsHtml(qLines);
   const reportEl = document.getElementById('report-body');
-  insertHtmlIntoReportUnderHeading(reportEl, /^[IVX]+\.\s*.*(QUESTIONS|AVIS|DISCUSSION)/i, qaHtml, '<p><br></p><p><strong>QUESTIONS DE LA MISSION ET RÉPONSES</strong></p>');
+  reportEl.innerHTML = `${reportEl.innerHTML}${itemsHtml}`;
   item.reportBodyHtml = reportEl.innerHTML;
   item.reportBody = extractPlainTextFromHtml(reportEl.innerHTML);
   await persistCaseToCloud(item);
-  showToast(`${qLines.length} question(s) insérée(s)`);
+  showToast('Items 1 à 5 insérés dans le rapport');
 };
 
 window.injectAdminIntoReport = async () => {
@@ -406,7 +416,7 @@ window.injectAdminIntoReport = async () => {
   }
   if (!blocksHtml.length) return showToast('Rien à insérer en Administratif');
   const reportEl = document.getElementById('report-body');
-  insertHtmlIntoReportUnderHeading(reportEl, /^I\.\s*.*(ADMINISTRATIFS|CONDITIONS)/i, blocksHtml.join('<p><br></p>'), '<p><br></p><p><strong>PIÈCES ADMINISTRATIVES</strong></p>');
+  insertHtmlIntoReportUnderHeading(reportEl, /^(?:Item\s*1|I\.\s*.*(ADMINISTRATIFS|CONDITIONS|PROFESSIONNELS))/i, blocksHtml.join('<p><br></p>'), '<p><br></p><p><strong>Item 1 : Éléments professionnels</strong></p>');
   item.reportBodyHtml = reportEl.innerHTML;
   item.reportBody = extractPlainTextFromHtml(reportEl.innerHTML);
   await persistCaseToCloud(item);
@@ -491,11 +501,11 @@ window.injectMedicalIntoReport = async () => {
   if (!sortedEntries.length) return showToast('Aucune pièce médicale à injecter');
   const medHtml = sortedEntries.map((entry, index) => `<p><strong>${escapeHtml(`• Pièce n° ${index + 1} – ${entry.dateStr || 'Date à préciser'} – ${entry.title}`)}</strong></p>${textOrHtmlToReportHtml(entry.summary, entry.summaryHtml)}`).join('');
   const reportEl = document.getElementById('report-body');
-  insertHtmlIntoReportUnderHeading(reportEl, /^II\.\s*.*(CHRONOLOGIQUE|MÉDICALE|HISTORIQUE|ANTÉCÉDENTS)/i, medHtml, '<p><br></p><p><strong>RAPPEL CHRONOLOGIQUE DES PIÈCES MÉDICALES</strong></p>');
+  insertHtmlIntoReportUnderHeading(reportEl, /^(?:Item\s*2|II\.\s*.*(CHRONOLOGIQUE|MÉDICALE|HISTORIQUE|ANTÉCÉDENTS))/i, medHtml, '<p><br></p><p><strong>Item 2 : Historique médical chronologique</strong></p>');
   item.reportBodyHtml = reportEl.innerHTML;
   item.reportBody = extractPlainTextFromHtml(reportEl.innerHTML);
   await persistCaseToCloud(item);
-  showToast('Chronologie médicale injectée');
+  showToast('Historique médical chronologique injecté');
 };
 
 function insertHtmlIntoReportUnderHeading(reportEl, headingRegex, htmlBlock, fallbackHeadingHtml) {
@@ -522,7 +532,7 @@ window.insertQuickSnippet = async (idxStr) => {
   if (!tpl || !item) return;
   const reportEl = document.getElementById('report-body');
   const tplHtml = getRichHtmlFromPlainOrHtml(tpl.content, tpl.contentHtml);
-  if (/examen\s+clinique/i.test(tpl.title)) insertHtmlIntoReportUnderHeading(reportEl, /^III\.\s*.*EXAMEN CLINIQUE/i, tplHtml, '<p><br></p>');
+  if (/examen\s+clinique/i.test(tpl.title)) insertHtmlIntoReportUnderHeading(reportEl, /^(?:Item\s*3|III\.\s*.*EXAMEN CLINIQUE)/i, tplHtml, '<p><br></p>');
   else reportEl.innerHTML += `<p><br></p>${tplHtml}`;
   item.reportBodyHtml = reportEl.innerHTML;
   item.reportBody = extractPlainTextFromHtml(reportEl.innerHTML);
