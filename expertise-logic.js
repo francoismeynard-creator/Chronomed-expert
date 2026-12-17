@@ -21,7 +21,7 @@ export function refreshOpenCaseFromState() {
   if (!item) return;
   ensureZoneEntriesBackwardsCompat(item);
   const badgeEl = document.getElementById('active-badge');
-  if (badgeEl) badgeEl.textContent = item.type;
+  if (badgeEl) badgeEl.textContent = item.type || 'Judiciaire';
 
   const isTutelle = item.type === 'Tutelle';
   const isMedico = item.type === 'Médico-administratif';
@@ -516,3 +516,7 @@ window.insertQuickSnippet = async (idxStr) => {
   await persistCaseToCloud(item);
   showToast(`« ${tpl.title} » inséré`);
 };
+
+if (state.currentCaseId) {
+  refreshOpenCaseFromState();
+}
