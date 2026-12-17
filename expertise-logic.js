@@ -37,7 +37,7 @@ export function refreshOpenCaseFromState() {
   const adminTextEl = document.getElementById('admin-text');
   const adminPreviewEl = document.getElementById('admin-entries-preview');
   const adminInjectBtn = adminDropZone?.querySelector('button[onclick="injectAdminIntoReport()"]');
-  const adminMedicoPanel = document.getElementById('admin-medico-panel');
+  const adminMedicoPanel = document.getElementById('admin-medico-questions-panel');
 
   document.getElementById('admin-rect-title').textContent = isMedico
     ? "Réponse Administrative (Sans élément médical)"
