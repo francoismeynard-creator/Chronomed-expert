@@ -17,15 +17,16 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 // ============================================================================
-// CONFIGURATION FIREBASE
+// CONFIGURATION FIREBASE (REMPLACEZ PAR VOS VRAIES VALEURS FIREBASE)
 // ============================================================================
 const firebaseConfig = {
-  apiKey: "AIzaSyA2fO3W3w7K2j8n9P4x5R6t7Y8u9I0o1P2",
+  apiKey: "AIzaSyB-pTRPVxT1xtSPeWNDmY3rEtApjfdmAKM",
   authDomain: "chronomed-expert.firebaseapp.com",
   projectId: "chronomed-expert",
-  storageBucket: "chronomed-expert.appspot.com",
-  messagingSenderId: "123456789012",
-  appId: "1:123456789012:web:abcdef1234567890"
+  storageBucket: "chronomed-expert.firebasestorage.app",
+  messagingSenderId: "87976084696",
+  appId: "1:87976084696:web:06a71f78129582c09243ad",
+  measurementId: "G-G2807Z1TNQ"
 };
 
 let firebaseApp = null;
@@ -33,16 +34,15 @@ let auth = null;
 let db = null;
 
 try {
-  firebaseApp = initializeApp(firebaseConfig);
-  auth = getAuth(firebaseApp);
-  db = getFirestore(firebaseApp);
+  if (firebaseConfig.apiKey && firebaseConfig.projectId) {
+    firebaseApp = initializeApp(firebaseConfig);
+    auth = getAuth(firebaseApp);
+    db = getFirestore(firebaseApp);
+  }
 } catch (e) {
   console.warn("Firebase init warning:", e);
 }
 
-// ============================================================================
-// ÉTAT GLOBAL
-// ============================================================================
 export const state = {
   user: null,
   cases: [],
@@ -123,9 +123,6 @@ export function showToast(message) {
   }, 2800);
 }
 
-// ============================================================================
-// SAUVEGARDE & CHARGEMENT
-// ============================================================================
 function saveLocalCache() {
   try {
     localStorage.setItem("chronomed_cases_cache", JSON.stringify(state.cases || []));
@@ -162,11 +159,7 @@ export async function persistCaseToCloud(item) {
   updateHomeBadges();
 
   if (db && state.user) {
-    try {
-      await setDoc(doc(db, "shared_cases", item.id), item, { merge: true });
-    } catch (e) {
-      console.warn("Firestore save warning:", e);
-    }
+    setDoc(doc(db, "shared_cases", item.id), item, { merge: true }).catch(() => {});
   }
 }
 
@@ -175,9 +168,6 @@ function updateSaveIndicator(text) {
   if (el) el.textContent = text;
 }
 
-// ============================================================================
-// NAVIGATION & VUES
-// ============================================================================
 function hideAllMainViews() {
   ["view-home", "view-type-cases", "view-workspace", "view-templates"].forEach(id => {
     document.getElementById(id)?.classList.add("hidden");
@@ -251,8 +241,8 @@ window.openNewCase = async (typeName) => {
   state.cases.unshift(newCase);
   state.currentCaseId = id;
   saveLocalCache();
-  await persistCaseToCloud(newCase);
   openWorkspaceWithCase(newCase);
+  await persistCaseToCloud(newCase);
 };
 
 window.openExistingCase = (caseId) => {
@@ -284,9 +274,7 @@ window.deleteCaseById = async (caseId) => {
   saveLocalCache();
 
   if (db && state.user) {
-    try {
-      await deleteDoc(doc(db, "shared_cases", caseId));
-    } catch (e) {}
+    deleteDoc(doc(db, "shared_cases", caseId)).catch(() => {});
   }
 
   renderCasesList();
@@ -376,9 +364,6 @@ export function updateHomeBadges() {
   if (tplCount) tplCount.textContent = `(${(state.templateItems || []).length} modèle(s))`;
 }
 
-// ============================================================================
-// TRAMES PAR DÉFAUT
-// ============================================================================
 function refreshQuickSnippetSelect() {
   const sel = document.getElementById("quick-snippet-select");
   if (!sel) return;
@@ -463,16 +448,11 @@ window.saveAllTemplatesToCloud = async () => {
   refreshQuickSnippetSelect();
   updateHomeBadges();
   if (db && state.user) {
-    try {
-      await setDoc(doc(db, "shared_config", "templates"), { items: state.templateItems }, { merge: true });
-    } catch (e) {}
+    setDoc(doc(db, "shared_config", "templates"), { items: state.templateItems }, { merge: true }).catch(() => {});
   }
   showToast("Trames enregistrées et synchronisées");
 };
 
-// ============================================================================
-// SAUVEGARDE / RESTAURATION JSON & AUTH FIREBASE
-// ============================================================================
 window.exportJsonBackup = () => {
   const payload = {
     exportedAt: new Date().toISOString(),
@@ -510,7 +490,7 @@ window.closeAuthModal = () => document.getElementById("auth-modal")?.classList.a
 
 window.handleAuthSubmit = async (e) => {
   e.preventDefault();
-  if (!auth) return showToast("Authentification non configurée");
+  if (!auth) return showToast("Renseignez votre configuration Firebase dans app.js");
   const email = document.getElementById("auth-email")?.value.trim();
   const password = document.getElementById("auth-password")?.value;
   const errEl = document.getElementById("auth-error");
@@ -570,7 +550,7 @@ function setupFirebaseListeners() {
             window.refreshOpenCaseFromState();
           }
         }
-      });
+      }, () => {});
 
       try {
         const tplSnap = await getDoc(doc(db, "shared_config", "templates"));
@@ -591,9 +571,6 @@ function setupFirebaseListeners() {
   });
 }
 
-// ============================================================================
-// DÉMARRAGE
-// ============================================================================
 loadLocalCache();
 renderCasesList();
 updateHomeBadges();
