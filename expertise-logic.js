@@ -3,38 +3,6 @@ import { persistCaseToCloud } from "./cloud-storage.js";
 import { extractDocumentDate } from "./pdf-ocr.js";
 import { extractPlainTextFromHtml, plainTextToHtml } from "./editor-word.js";
 
-window.deleteCaseById = async (caseId) => {
-  if (!caseId) return;
-  const target = (state.cases || []).find(c => c.id === caseId);
-  const label = target?.title || "ce dossier";
-  const ok = window.confirm(`Supprimer définitivement « ${label} » ?`);
-  if (!ok) return;
-
-  state.cases = (state.cases || []).filter(c => c.id !== caseId);
-  if (state.currentCaseId === caseId) {
-    state.currentCaseId = null;
-  }
-
-  try {
-    localStorage.setItem('chronomed_cases_cache', JSON.stringify(state.cases));
-  } catch (e) {}
-
-  if (typeof window.renderCasesList === "function") {
-    window.renderCasesList();
-  }
-  if (typeof window.updateHomeBadges === "function") {
-    window.updateHomeBadges();
-  }
-  if (typeof window.goHome === "function" && state.currentCaseId === null) {
-    const ws = document.getElementById('view-workspace');
-    if (ws && !ws.classList.contains('hidden')) {
-      window.goHome();
-    }
-  }
-
-  showToast(`« ${label} » supprimé`);
-};
-
 export function ensureZoneEntriesBackwardsCompat(item) {
   if (!Array.isArray(item.missionEntries)) {
     item.missionEntries = [];
@@ -52,15 +20,19 @@ export function refreshOpenCaseFromState() {
   const item = getCurrentCase();
   if (!item) return;
   ensureZoneEntriesBackwardsCompat(item);
-  document.getElementById('active-badge').textContent = item.type;
+  const badgeEl = document.getElementById('active-badge');
+  if (badgeEl) badgeEl.textContent = item.type;
 
   const isTutelle = item.type === 'Tutelle';
   const isMedico = item.type === 'Médico-administratif';
 
-  document.getElementById('mission-rect-title').textContent = isTutelle ? "La Mission (Identité de la personne à protéger)" : "La Mission (Questions posées)";
-  document.getElementById('mission-questions-mode').classList.toggle('hidden', isTutelle || isMedico);
-  document.getElementById('mission-medico-mode').classList.toggle('hidden', !isMedico);
-  document.getElementById('mission-tutelle-mode').classList.toggle('hidden', !isTutelle);
+  const missionTitleEl = document.getElementById('mission-rect-title');
+  if (missionTitleEl) {
+    missionTitleEl.textContent = isTutelle ? "La Mission (Identité de la personne à protéger)" : "La Mission (Questions posées)";
+  }
+  document.getElementById('mission-questions-mode')?.classList.toggle('hidden', isTutelle || isMedico);
+  document.getElementById('mission-medico-mode')?.classList.toggle('hidden', !isMedico);
+  document.getElementById('mission-tutelle-mode')?.classList.toggle('hidden', !isTutelle);
 
   const adminDropZone = document.getElementById('admin-drop-zone');
   const adminHeaderBtn = adminDropZone?.querySelector('label');
@@ -71,9 +43,12 @@ export function refreshOpenCaseFromState() {
   const adminInjectBtn = adminDropZone?.querySelector('button[onclick="injectAdminIntoReport()"]');
   const adminMedicoPanel = document.getElementById('admin-medico-questions-panel');
 
-  document.getElementById('admin-rect-title').textContent = isMedico
-    ? "Réponse Administrative (Sans élément médical)"
-    : "Documents Administratifs";
+  const adminTitleEl = document.getElementById('admin-rect-title');
+  if (adminTitleEl) {
+    adminTitleEl.textContent = isMedico
+      ? "Réponse Administrative (Sans élément médical)"
+      : "Documents Administratifs";
+  }
 
   if (adminHeaderBtn) adminHeaderBtn.classList.toggle('hidden', isMedico);
   if (adminFilesEl) adminFilesEl.classList.toggle('hidden', isMedico);
@@ -118,6 +93,8 @@ export function refreshOpenCaseFromState() {
   renderZoneEntriesPreview('admin');
   renderOptionAPreview(item.medicalEntries || []);
 }
+
+window.refreshOpenCaseFromState = refreshOpenCaseFromState;
 
 window.handleAdminMedicoEditorInput = () => {
   const item = getCurrentCase();
