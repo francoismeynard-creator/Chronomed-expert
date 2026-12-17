@@ -3,6 +3,38 @@ import { persistCaseToCloud } from "./cloud-storage.js";
 import { extractDocumentDate } from "./pdf-ocr.js";
 import { extractPlainTextFromHtml, plainTextToHtml } from "./editor-word.js";
 
+window.deleteCaseById = async (caseId) => {
+  if (!caseId) return;
+  const target = (state.cases || []).find(c => c.id === caseId);
+  const label = target?.title || "ce dossier";
+  const ok = window.confirm(`Supprimer définitivement « ${label} » ?`);
+  if (!ok) return;
+
+  state.cases = (state.cases || []).filter(c => c.id !== caseId);
+  if (state.currentCaseId === caseId) {
+    state.currentCaseId = null;
+  }
+
+  try {
+    localStorage.setItem('chronomed_cases_cache', JSON.stringify(state.cases));
+  } catch (e) {}
+
+  if (typeof window.renderCasesList === "function") {
+    window.renderCasesList();
+  }
+  if (typeof window.updateHomeBadges === "function") {
+    window.updateHomeBadges();
+  }
+  if (typeof window.goHome === "function" && state.currentCaseId === null) {
+    const ws = document.getElementById('view-workspace');
+    if (ws && !ws.classList.contains('hidden')) {
+      window.goHome();
+    }
+  }
+
+  showToast(`« ${label} » supprimé`);
+};
+
 export function ensureZoneEntriesBackwardsCompat(item) {
   if (!Array.isArray(item.missionEntries)) {
     item.missionEntries = [];
