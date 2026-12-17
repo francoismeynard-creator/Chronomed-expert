@@ -1,4 +1,4 @@
-import { state, getCurrentCase, escapeHtml, escapeRegExp, getRichHtmlFromPlainOrHtml, textOrHtmlToReportHtml, showToast } from "./app.js";
+import { state, getCurrentCase, escapeHtml, getRichHtmlFromPlainOrHtml, textOrHtmlToReportHtml, showToast } from "./app.js";
 import { persistCaseToCloud } from "./cloud-storage.js";
 import { extractDocumentDate } from "./pdf-ocr.js";
 import { extractPlainTextFromHtml, plainTextToHtml } from "./editor-word.js";
@@ -30,8 +30,26 @@ export function refreshOpenCaseFromState() {
   document.getElementById('mission-medico-mode').classList.toggle('hidden', !isMedico);
   document.getElementById('mission-tutelle-mode').classList.toggle('hidden', !isTutelle);
 
-  document.getElementById('admin-rect-title').textContent = isMedico ? "Documents & Réponses Administratifs" : "Documents Administratifs";
-  document.getElementById('admin-medico-questions-panel').classList.toggle('hidden', !isMedico);
+  const adminDropZone = document.getElementById('admin-drop-zone');
+  const adminHeaderBtn = adminDropZone?.querySelector('label');
+  const adminFilesEl = document.getElementById('admin-files');
+  const adminLabelEl = document.getElementById('admin-input-label');
+  const adminTextEl = document.getElementById('admin-text');
+  const adminPreviewEl = document.getElementById('admin-entries-preview');
+  const adminInjectBtn = adminDropZone?.querySelector('button[onclick="injectAdminIntoReport()"]');
+  const adminMedicoPanel = document.getElementById('admin-medico-panel');
+
+  document.getElementById('admin-rect-title').textContent = isMedico
+    ? "Réponse Administrative (Sans élément médical)"
+    : "Documents Administratifs";
+
+  if (adminHeaderBtn) adminHeaderBtn.classList.toggle('hidden', isMedico);
+  if (adminFilesEl) adminFilesEl.classList.toggle('hidden', isMedico);
+  if (adminLabelEl) adminLabelEl.classList.toggle('hidden', isMedico);
+  if (adminTextEl) adminTextEl.classList.toggle('hidden', isMedico);
+  if (adminPreviewEl) adminPreviewEl.classList.toggle('hidden', isMedico);
+  if (adminInjectBtn) adminInjectBtn.classList.toggle('hidden', isMedico);
+  if (adminMedicoPanel) adminMedicoPanel.classList.toggle('hidden', !isMedico);
 
   const fields = [
     ['case-title-input', item.title || ''],
@@ -41,13 +59,20 @@ export function refreshOpenCaseFromState() {
     ['mission-questions-list', item.missionQuestionsText || ''],
     ['mission-identity-box', item.missionIdentityText || ''],
     ['admin-text', item.adminText || ''],
-    ['admin-medico-questions-list', item.adminMedicoQuestionsText || ''],
     ['medical-raw-input', item.medicalRaw || '']
   ];
   fields.forEach(([id, val]) => {
     const el = document.getElementById(id);
     if (el && document.activeElement !== el) el.value = val;
   });
+
+  const adminMedicoEditor = document.getElementById('admin-medico-editor');
+  if (adminMedicoEditor && document.activeElement !== adminMedicoEditor) {
+    adminMedicoEditor.innerHTML = getRichHtmlFromPlainOrHtml(
+      item.adminMedicoBody || item.adminMedicoQuestionsText || '',
+      item.adminMedicoBodyHtml || ''
+    );
+  }
 
   const reportEl = document.getElementById('report-body');
   if (reportEl && document.activeElement !== reportEl) {
@@ -61,6 +86,18 @@ export function refreshOpenCaseFromState() {
   renderZoneEntriesPreview('admin');
   renderOptionAPreview(item.medicalEntries || []);
 }
+
+window.handleAdminMedicoEditorInput = () => {
+  const item = getCurrentCase();
+  const editor = document.getElementById('admin-medico-editor');
+  if (!item || !editor) return;
+  item.adminMedicoBodyHtml = editor.innerHTML;
+  item.adminMedicoBody = extractPlainTextFromHtml(editor.innerHTML);
+  item.updatedAt = new Date().toLocaleDateString('fr-FR');
+  item.updatedAtTimestamp = Date.now();
+  clearTimeout(state.saveDebounceTimer);
+  state.saveDebounceTimer = setTimeout(() => persistCaseToCloud(item), 600);
+};
 
 function renderFileChips(containerId, files, zone) {
   const el = document.getElementById(containerId);
@@ -237,41 +274,56 @@ window.transferMissionQuestionsToAdminRect = async () => {
   if (!item) return;
   const extracted = extractQuestionsFromText(getCleanedMissionText(item));
   if (!extracted.length) return showToast('Aucune question détectée dans la mission');
-  const formatted = extracted.map((q, idx) => `Question ${idx + 1} : ${q}`).join('\n');
-  item.missionQuestionsText = formatted;
-  item.adminMedicoQuestionsText = formatted;
-  const adminQBox = document.getElementById('admin-medico-questions-list');
-  if (adminQBox) adminQBox.value = formatted;
+
+  const qLines = extracted.map((q, idx) => `Question ${idx + 1} : ${q}`);
+  item.missionQuestionsText = qLines.join('\n');
+
+  const generatedHtml = qLines
+    .map(q => `<p><strong>${escapeHtml(q)}</strong></p><p>Réponse administrative : </p><p><br></p>`)
+    .join('');
+
+  const editor = document.getElementById('admin-medico-editor');
+  const existingHtml = (editor?.innerHTML || '').replace(/<p><br><\/p>/gi, '').trim();
+
+  if (!existingHtml) {
+    if (editor) editor.innerHTML = generatedHtml;
+  } else if (editor) {
+    editor.innerHTML += `<p><br></p>${generatedHtml}`;
+  }
+
+  if (editor) {
+    item.adminMedicoBodyHtml = editor.innerHTML;
+    item.adminMedicoBody = extractPlainTextFromHtml(editor.innerHTML);
+  }
   await persistCaseToCloud(item);
-  showToast(`${extracted.length} question(s) récupérée(s) dans le Rectangle 2/4`);
+  showToast(`${qLines.length} question(s) envoyée(s) vers le Rectangle 2/4 (Administratif)`);
 };
 
-window.addManualAdminQuestion = async () => {
+window.insertMissionQuestionsIntoConclusions = async () => {
   const item = getCurrentCase();
   if (!item) return;
-  const box = document.getElementById('admin-medico-questions-list');
-  const lines = (box.value || '').split('\n').map(l => l.trim()).filter(Boolean);
-  lines.push(`Question ${lines.length + 1} : `);
-  box.value = lines.join('\n');
-  item.adminMedicoQuestionsText = box.value;
-  await persistCaseToCloud(item);
-  box.focus();
-};
+  const extracted = extractQuestionsFromText(getCleanedMissionText(item));
+  if (!extracted.length) return showToast('Aucune question détectée dans la mission');
 
-window.injectAdminQuestionsIntoReport = async () => {
-  const item = getCurrentCase();
-  if (!item) return;
-  let qText = (document.getElementById('admin-medico-questions-list').value || '').trim();
-  if (!qText && getCleanedMissionText(item)) { await window.transferMissionQuestionsToAdminRect(); qText = (document.getElementById('admin-medico-questions-list').value || '').trim(); }
-  if (!qText) return showToast('Aucune question administrative à insérer');
-  const qLines = qText.split('\n').map(l => stripLeadingQuestionPrefix(l)).filter(Boolean).map((q, idx) => `Question ${idx + 1} : ${q}`);
-  const qaHtml = qLines.map(q => `<p><strong>${escapeHtml(q)}</strong></p><p>Réponse administrative : </p><p><br></p>`).join('');
+  const qLines = extracted.map((q, idx) => `Question ${idx + 1} : ${q}`);
+  item.missionQuestionsText = qLines.join('\n');
+
+  const qaHtml = qLines
+    .map(q => `<p><strong>${escapeHtml(q)}</strong></p><p>Réponse : </p><p><br></p>`)
+    .join('');
+
   const reportEl = document.getElementById('report-body');
-  insertHtmlIntoReportUnderHeading(reportEl, /^(?:IV\.|QUESTIONS|DISCUSSION ET AVIS)/i, qaHtml, '<p><br></p><p><strong>RÉPONSES ADMINISTRATIVES</strong></p>');
+  insertHtmlIntoReportUnderHeading(
+    reportEl,
+    /^(?:[IVX]+\.\s*)?CONCLUSIONS?/i,
+    qaHtml,
+    '<p><br></p><p><strong>CONCLUSIONS</strong></p>'
+  );
+
   item.reportBodyHtml = reportEl.innerHTML;
   item.reportBody = extractPlainTextFromHtml(reportEl.innerHTML);
   await persistCaseToCloud(item);
-  showToast(`${qLines.length} question(s) insérée(s)`);
+  showToast(`${qLines.length} question(s) insérée(s) au niveau des Conclusions (Rectangle 4/4)`);
 };
 
 window.addManualQuestion = async () => {
