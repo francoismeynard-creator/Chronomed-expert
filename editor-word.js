@@ -76,6 +76,7 @@ window.handleRichPaste = (event, contextType, templateIndex) => {
     insertHtmlAtSelection(event.currentTarget, cleaned);
     if (contextType === 'template' && typeof templateIndex === 'number') window.handleTemplateRichInput(templateIndex, event.currentTarget);
     else if (contextType === 'report') window.handleReportBodyInput();
+    else if (contextType === 'adminMedico') window.handleAdminMedicoEditorInput();
     else if (contextType === 'fullscreen') window.handleFullscreenRichInput();
   }
 };
@@ -169,6 +170,30 @@ window.openReportFullscreen = () => {
   setTimeout(() => fsRich.focus(), 30);
 };
 
+window.openAdminMedicoFullscreen = () => {
+  const item = getCurrentCase();
+  if (!item) return;
+  stopFullscreenDictation();
+  const editor = document.getElementById('admin-medico-editor');
+  const currentHtml = editor?.innerHTML || getRichHtmlFromPlainOrHtml(item.adminMedicoBody, item.adminMedicoBodyHtml);
+  state.fullscreenTarget = {
+    zone: 'adminMedico',
+    fileName: '__admin_medico_body__',
+    initialText: extractPlainTextFromHtml(currentHtml),
+    initialHtml: currentHtml
+  };
+  document.getElementById('fs-piece-badge').textContent = '02 • Expertise Administrative';
+  document.getElementById('fs-piece-title').textContent = `Réponse administrative — ${item.title || 'Dossier'}`;
+  document.getElementById('fs-piece-date-bar')?.classList.add('hidden');
+  document.getElementById('fs-piece-textarea').classList.add('hidden');
+  const fsRich = document.getElementById('fs-piece-rich');
+  fsRich.classList.remove('hidden');
+  fsRich.innerHTML = currentHtml;
+  updateFullscreenStats(extractPlainTextFromHtml(currentHtml));
+  document.getElementById('piece-fullscreen-modal').classList.remove('hidden');
+  setTimeout(() => fsRich.focus(), 30);
+};
+
 window.openPieceFullscreen = (zone, fileName) => {
   const item = getCurrentCase();
   if (!item) return;
@@ -204,6 +229,7 @@ window.handleFullscreenRichInput = () => {
   const item = getCurrentCase();
   if (!item) return;
   if (zone === 'report') { item.reportBodyHtml = htmlVal; item.reportBody = plainVal; }
+  else if (zone === 'adminMedico') { item.adminMedicoBodyHtml = htmlVal; item.adminMedicoBody = plainVal; }
   else if (zone === 'mission' || zone === 'admin') {
     const entry = (zone === 'mission' ? item.missionEntries : item.adminEntries)?.find(e => e.fileName === fileName);
     if (entry) { entry.text = plainVal; entry.textHtml = htmlVal; }
@@ -229,6 +255,10 @@ window.confirmPieceFullscreen = async () => {
   if (zone === 'report') {
     document.getElementById('report-body').innerHTML = finalHtml;
     if (item) { item.reportBodyHtml = finalHtml; item.reportBody = finalPlain; }
+  } else if (zone === 'adminMedico') {
+    const editor = document.getElementById('admin-medico-editor');
+    if (editor) editor.innerHTML = finalHtml;
+    if (item) { item.adminMedicoBodyHtml = finalHtml; item.adminMedicoBody = finalPlain; }
   } else if (item) {
     const list = zone === 'mission' ? item.missionEntries : (zone === 'admin' ? item.adminEntries : item.medicalEntries);
     const entry = list?.find(e => e.fileName === fileName);
@@ -255,11 +285,15 @@ window.confirmPieceFullscreen = async () => {
 window.cancelPieceFullscreen = () => {
   stopFullscreenDictation();
   if (state.fullscreenTarget) {
-    const { zone, fileName, initialText, initialHtml } = state.fullscreenTarget;
+    const { zone, initialText, initialHtml } = state.fullscreenTarget;
+    const item = getCurrentCase();
     if (zone === 'report') {
       document.getElementById('report-body').innerHTML = initialHtml;
-      const item = getCurrentCase();
       if (item) { item.reportBodyHtml = initialHtml; item.reportBody = initialText; }
+    } else if (zone === 'adminMedico') {
+      const editor = document.getElementById('admin-medico-editor');
+      if (editor) editor.innerHTML = initialHtml;
+      if (item) { item.adminMedicoBodyHtml = initialHtml; item.adminMedicoBody = initialText; }
     }
   }
   state.fullscreenTarget = null;
