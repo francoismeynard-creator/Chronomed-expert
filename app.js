@@ -1459,7 +1459,7 @@ function refreshOpenCaseFromState() {
   document.getElementById('admin-input-label').textContent = isMedico
     ? "Pièces administratives / professionnelles et réponses purement administratives aux questions de la mission"
     : "Glissez un PDF administratif (convocation, AR, attestation, courrier) ou saisissez vos notes";
-  document.getElementById('admin-medico-questions-panel').classList.toggle('hidden', !isMedico);
+  document.getElementById('admin-medico-questions-panel')?.classList.toggle('hidden', !isMedico);
 
   if (document.activeElement !== document.getElementById('case-title-input')) {
     document.getElementById('case-title-input').value = item.title || '';
