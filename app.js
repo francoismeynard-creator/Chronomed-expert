@@ -17,7 +17,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 // ============================================================================
-// CONFIGURATION FIREBASE (REMPLACEZ PAR VOS VRAIES VALEURS FIREBASE)
+// CONFIGURATION FIREBASE
 // ============================================================================
 const firebaseConfig = {
   apiKey: "AIzaSyB-pTRPVxT1xtSPeWNDmY3rEtApjfdmAKM",
@@ -34,11 +34,9 @@ let auth = null;
 let db = null;
 
 try {
-  if (firebaseConfig.apiKey && firebaseConfig.projectId) {
-    firebaseApp = initializeApp(firebaseConfig);
-    auth = getAuth(firebaseApp);
-    db = getFirestore(firebaseApp);
-  }
+  firebaseApp = initializeApp(firebaseConfig);
+  auth = getAuth(firebaseApp);
+  db = getFirestore(firebaseApp);
 } catch (e) {
   console.warn("Firebase init warning:", e);
 }
@@ -241,23 +239,26 @@ window.openNewCase = async (typeName) => {
   state.cases.unshift(newCase);
   state.currentCaseId = id;
   saveLocalCache();
-  openWorkspaceWithCase(newCase);
+  await openWorkspaceWithCase(newCase);
   await persistCaseToCloud(newCase);
 };
 
-window.openExistingCase = (caseId) => {
+window.openExistingCase = async (caseId) => {
   const found = (state.cases || []).find(c => c.id === caseId);
   if (!found) return showToast("Dossier introuvable");
   state.currentCaseId = found.id;
-  openWorkspaceWithCase(found);
+  await openWorkspaceWithCase(found);
 };
 
-function openWorkspaceWithCase(item) {
+async function openWorkspaceWithCase(item) {
   hideAllMainViews();
   document.getElementById("view-workspace")?.classList.remove("hidden");
   document.getElementById("btn-home")?.classList.remove("hidden");
   document.getElementById("btn-home")?.classList.add("flex");
   refreshQuickSnippetSelect();
+  if (typeof window.refreshOpenCaseFromState !== "function") {
+    await import("./expertise-logic.js").catch(() => {});
+  }
   if (typeof window.refreshOpenCaseFromState === "function") {
     window.refreshOpenCaseFromState();
   }
@@ -490,7 +491,7 @@ window.closeAuthModal = () => document.getElementById("auth-modal")?.classList.a
 
 window.handleAuthSubmit = async (e) => {
   e.preventDefault();
-  if (!auth) return showToast("Renseignez votre configuration Firebase dans app.js");
+  if (!auth) return showToast("Authentification non configurée");
   const email = document.getElementById("auth-email")?.value.trim();
   const password = document.getElementById("auth-password")?.value;
   const errEl = document.getElementById("auth-error");
